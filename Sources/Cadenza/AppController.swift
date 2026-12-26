@@ -31,6 +31,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         DistributedNotificationCenter.default().addObserver(
             self, selector: #selector(inputSourceChanged), name: Keyboard.languageChanged, object: nil)
         keyboard.onStroke = { [weak self] stroke, time in self?.receive(stroke, at: time) }
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self, selector: #selector(willSleep), name: NSWorkspace.willSleepNotification, object: nil)
         if Keyboard.isAllowed { keyboard.start() }
         applySettings()
         if !Self.openedAtLogin || !Keyboard.isAllowed { openWindow() }
@@ -111,7 +113,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         updateMenuBar()
         panel?.show(state)
 
-        let wait = 120 - (Keyboard.now - savedAt)
+        let wait = 20 - (Keyboard.now - savedAt)
         if unsaved, wait <= 0 { save() }
         if engine.isOpen { schedule(after: 1) } else if unsaved { schedule(after: max(1, wait)) }
     }
@@ -120,6 +122,11 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         Store.save(record)
         unsaved = false
         savedAt = Keyboard.now
+    }
+
+    @objc private func willSleep() {
+        keep(engine.close())
+        save()
     }
 
     @objc private func inputSourceChanged() { updateLanguage() }
@@ -239,10 +246,11 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if panel == nil {
             let panel = Panel()
             panel.onMessage = { [weak self] in self?.handle($0) }
+            panel.onToggle = { [weak self] in self?.toggleRunning() }
             panel.onClose = { [weak self] in self?.panel = nil }
             self.panel = panel
         }
-        panel?.ground = record.settings.ground
+        panel?.match(record.settings)
         panel?.present()
     }
 
@@ -266,7 +274,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             record.settings = settings
             save()
             applySettings()
-            panel?.ground = settings.ground
+            panel?.match(settings)
             updateLanguage()
             return
         case "baseline":

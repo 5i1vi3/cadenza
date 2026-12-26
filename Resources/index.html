@@ -8,10 +8,11 @@
 <!--/web-->
 <title>Cadenza</title>
 <style>
-@font-face{font-family:Perandory;src:url(Fonts/perandory-regular.otf)}
+@font-face{font-family:"Cadenza Serif";font-weight:200;src:url(Fonts/NotoSerif_Condensed-ExtraLight.ttf)}
+@font-face{font-family:"Cadenza Serif";font-weight:300;src:url(Fonts/NotoSerif_Condensed-Light.ttf)}
 /* signature: midnight, mint, champagne */
 :root{color-scheme:dark;--bg:#070725;--ink:#f4f3ef;--num:#bee9e9;--line:#fad2a5;
---soft:color-mix(in srgb,var(--ink) 64%,var(--bg));--rule:color-mix(in srgb,var(--ink) 16%,var(--bg));--halo:color-mix(in srgb,var(--num) 24%,transparent);--bad:#ff8b94}
+--soft:color-mix(in srgb,var(--ink) 64%,var(--bg));--rule:color-mix(in srgb,var(--ink) 16%,var(--bg));--halo:color-mix(in srgb,var(--num) 24%,transparent);--bad:#ff8b94;--lit:#fff}
 /* a limestone facade in the morning */
 :root[data-look=facade]{color-scheme:light;--bg:#efe7da;--ink:#2a231d;--num:#2a231d;--line:#8a5a2b;--soft:#6d6154;--halo:#fffdf8;--bad:#a8182f}
 /* a high floor in Manhattan at dusk */
@@ -21,11 +22,14 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 main{max-width:920px;margin:0 auto;padding:clamp(4px,3vh,24px) clamp(20px,5vw,48px) 24px}
 h1,h2,p,dl,dd{margin:0;font-weight:400}
-.big,h2,.fig b{font-family:Perandory,Didot,"Bodoni 72",serif;font-weight:400;font-variant-numeric:lining-nums}
+.big,h2,.fig b{font-family:"Cadenza Serif","Noto Serif",serif;font-weight:200;font-variant-numeric:lining-nums}
 button,select,input,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;min-height:44px;cursor:pointer;text-underline-offset:5px;text-decoration-thickness:1px}
-button:hover{text-decoration:underline}
 .act{text-decoration:underline}
+/* the browser's stand-in for Liquid Glass: a clear lens with a lit rim */
+.glass,.ranges button[aria-pressed=true],#looks button[aria-pressed=true],.act:hover,.act:active,#nav:hover,#power:hover{background:linear-gradient(160deg,color-mix(in srgb,var(--ink) 15%,transparent),color-mix(in srgb,var(--ink) 5%,transparent) 55%,color-mix(in srgb,var(--ink) 11%,transparent));-webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--lit) 42%,transparent),inset 0 0 0 .5px color-mix(in srgb,var(--lit) 26%,transparent),inset 0 -6px 10px -8px color-mix(in srgb,var(--lit) 30%,transparent),0 2px 10px color-mix(in srgb,#000 14%,transparent);text-decoration:none}
+.act,#nav,#power,.ranges button,#looks button{border-radius:99px;transition:background .25s,box-shadow .25s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.act:active,#nav:active,#power:active,.ranges button:active,#looks button:active{transform:scale(.95)}
 select,input[type=number]{background:none;border:0;border-bottom:1px solid var(--soft);border-radius:0;height:36px;padding:0 2px}
 select{field-sizing:content;max-width:100%;text-overflow:ellipsis;appearance:none;-webkit-appearance:none;padding-right:18px;cursor:pointer;background:linear-gradient(45deg,transparent 50%,var(--soft) 50%) calc(100% - 7px) 15px/5px 5px no-repeat,linear-gradient(-45deg,transparent 50%,var(--soft) 50%) calc(100% - 2px) 15px/5px 5px no-repeat}
 option{background:var(--bg);color:var(--ink)}
@@ -37,15 +41,21 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink);width:16px;height
 </style>
 </head>
 <body>
+<style>
+.mac header,.mac #ranges button{display:none}
+.mac main{padding-top:calc(var(--top,52px) + 4px)}
+.mac body::before{content:"";position:fixed;inset:0 0 auto;height:calc(var(--top,52px) + 14px);background:linear-gradient(var(--bg) 35%,transparent);z-index:2;pointer-events:none}
+.mac #settings,.mac #test{padding-top:20px}
+</style>
 <main>
 
 <style>
-header{display:flex;align-items:center;gap:24px}
+header{display:flex;align-items:center;gap:10px}#nav,#power{padding:0 14px;min-height:36px}#nav{margin-right:-14px}#language{margin-right:8px}
 header h1{font-size:16px;font-weight:600;flex:1}
 #looks{display:flex}
-#looks button{width:28px;height:44px;display:grid;place-items:center}
+#looks button{width:36px;height:36px;min-height:0;display:grid;place-items:center}
 #looks button::before{content:"";width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--soft)}
-#looks button[aria-pressed=true]::before{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--ink),0 0 10px 3px var(--halo)}
+#looks button[aria-pressed=true]::before{box-shadow:0 0 0 1px var(--soft),0 0 9px 2px var(--halo)}
 </style>
 <header>
   <h1>Cadenza</h1>
@@ -69,24 +79,24 @@ header h1{font-size:16px;font-weight:600;flex:1}
 
 <style>
 .lead{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:0 clamp(18px,4vw,40px);padding:clamp(20px,5vw,44px) 0 clamp(16px,3vw,28px)}
-.big{font-size:clamp(120px,27vw,232px);line-height:.8;letter-spacing:.012em;margin-left:-.01em}
+.big{font-size:clamp(120px,27vw,232px);line-height:.8;letter-spacing:-.02em;margin-left:-.03em}
 .big{color:var(--num);text-shadow:0 0 .16em var(--halo)}#unit{color:var(--num)}
 .lead p{max-width:22em}.lead p+p{color:var(--soft)}
 #delta b{font-weight:600;color:var(--line)}
 #chart{display:block;width:100%;height:clamp(180px,30vw,250px);overflow:visible;touch-action:pan-y}
 #chart text{font-size:13px;fill:var(--soft);font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--bg);stroke-width:5px}
-.ranges{display:flex;gap:24px;align-items:center}
-.ranges button{color:var(--soft)}.ranges button[aria-pressed=true]{color:var(--ink);text-decoration:underline}
+.ranges{display:flex;gap:4px;align-items:center;margin-top:6px}.ranges button{padding:0 15px;min-height:34px}.ranges button:first-child{margin-left:-15px}.ranges button[aria-pressed=true]:first-child{margin-left:0}
+.ranges button{color:var(--soft)}.ranges button[aria-pressed=true]{color:var(--ink)}
 #read{flex:1;text-align:right;font-variant-numeric:tabular-nums}
 .figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px;border-top:1px solid var(--ink);margin-top:20px;padding-top:12px}
-.fig b{display:block;font-size:clamp(26px,4.2vw,34px);line-height:1.2;letter-spacing:.045em;white-space:nowrap}
+.fig b{display:block;font-size:clamp(26px,4.2vw,34px);line-height:1.2;font-weight:300;white-space:nowrap}
 .fig small{font:15px "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:0}
 .fig span{color:var(--soft);font-size:14px;display:block;line-height:1.35}
 #web{margin-top:36px}
 #web textarea,#entry{display:block;width:100%;background:none;border:0;border-bottom:1px solid var(--ink);border-radius:0;padding:8px 0;resize:none;outline-offset:6px;font-size:20px;line-height:1.45}
 #web p{margin-top:10px;font-size:14px;color:var(--soft)}#web a{color:var(--ink);text-underline-offset:4px}
 textarea::placeholder{color:var(--soft);opacity:1}
-@media(max-width:560px){header{gap:0 16px;flex-wrap:wrap}header h1{flex:1 0 34%}#looks{order:4;margin-left:-6px}#language{order:5;margin-left:auto}.lead{grid-template-columns:1fr;gap:16px}.figs{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}.ranges{gap:18px;flex-wrap:wrap}#read{flex-basis:100%;text-align:left;order:3;min-height:24px}}
+@media(max-width:560px){header{gap:0 4px;flex-wrap:wrap}header h1{flex:1 0 34%}#looks{order:4;margin-left:-10px}#language{order:5;margin:0 0 0 auto}.lead{grid-template-columns:1fr;gap:16px}.figs{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}.ranges{flex-wrap:wrap}#read{flex-basis:100%;text-align:left;order:3;min-height:24px}}
 </style>
 <section id="home">
   <div class="lead">
@@ -108,7 +118,7 @@ textarea::placeholder{color:var(--soft);opacity:1}
 #settings dl>div:first-child{border-top-color:var(--ink)}
 dt{font-weight:600;padding-top:6px}
 dd label,dd .row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:36px}
-dd .row button{margin-right:14px;min-height:36px}
+dd .row button,#test .row button{margin-left:-12px;padding:0 12px;min-height:36px}
 #colors{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 28px;margin-top:8px}
 #colors label{flex-wrap:nowrap}#colors span{flex:1}
 #colors input[type=text]{width:84px;background:none;border:0;border-bottom:1px solid var(--soft);border-radius:0;height:36px;padding:0 2px;font-variant-numeric:tabular-nums}
@@ -294,20 +304,20 @@ function drawChart(){
   const all=base?[...vals,base]:vals;let lo=all.length?Math.min(...all):40,hi=all.length?Math.max(...all):80;
   const step=hi-lo>60?20:hi-lo>25?10:5;lo=Math.max(0,Math.floor((lo-2)/step)*step);hi=Math.ceil((hi+2)/step)*step;
   const L=34,R=8,T=12,B=28,x=i=>L+(W-L-R)*(pts.length>1?i/(pts.length-1):.5),y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
-  let s='<defs><radialGradient id="halo"><stop offset=".25" stop-color="var(--line)" stop-opacity=".42"/><stop offset="1" stop-color="var(--line)" stop-opacity="0"/></radialGradient></defs>';for(let v=lo;v<=hi;v+=step)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="0" y="${y(v)+4}">${v}</text>`;
+  let s='<defs><radialGradient id="halo"><stop offset=".25" stop-color="var(--line)" stop-opacity=".42"/><stop offset="1" stop-color="var(--line)" stop-opacity="0"/></radialGradient><filter id="soft" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="4"/></filter></defs>';for(let v=lo;v<=hi;v+=step)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="0" y="${y(v)+4}">${v}</text>`;
   let lastX=-99,lastT='';pts.forEach((p,i)=>{if(p.tick&&p.tick!==lastT&&x(i)-lastX>=64&&x(i)<W-34){if(i||range==='today')s+=`<text x="${x(i)}" y="${H-4}" text-anchor="${i?'middle':'start'}">${p.tick}</text>`;if(i||range==='today')lastX=x(i)}lastT=p.tick||lastT});
   if(base)s+=`<line x1="${L}" x2="${W-R}" y1="${y(base)}" y2="${y(base)}" stroke="var(--line)" stroke-dasharray="2 5" stroke-linecap="round" stroke-width="1.5"/><text x="${W-R}" y="${y(base)+(y(base)>H-B-20?-7:17)}" text-anchor="end" style="fill:var(--line)">starting point</text>`;
-  const on=pts.map((p,i)=>({...p,i})).filter(p=>p.wpm!==null);
-  s+=`<polyline fill="none" stroke="var(--line)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${on.map(p=>x(p.i)+','+y(p.wpm)).join(' ')}"/>`;
+  const on=pts.map((p,i)=>({...p,i})).filter(p=>p.wpm!==null),path=on.map(p=>x(p.i)+','+y(p.wpm)).join(' ');
+  s+=`<polyline fill="none" stroke="var(--line)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${path}"/>`;
   const end=on.at(-1);if(end)s+=`<circle cx="${x(end.i)}" cy="${y(end.wpm)}" r="13" fill="url(#halo)"/><circle cx="${x(end.i)}" cy="${y(end.wpm)}" r="4.5" fill="var(--line)"/>`;
   if(!on.length)s+=`<text x="${(L+W)/2}" y="${(T+H-B)/2-8}" text-anchor="middle">Nothing typed yet</text>`;
-  s+='<g id="cross"></g>';chart.innerHTML=s;plot={on,x,y,T,bottom:H-B,at:null};
+  s+='<g id="cross"></g>';chart.innerHTML=s;plot={on,x,y,T,bottom:H-B,line:path,at:null};
   chart.setAttribute('aria-label',on.length?`Typing speed, ${Math.round(on[0].wpm)} at ${on[0].name} to ${Math.round(end.wpm)} words per minute at ${end.name}`:'No typing yet');
 }
 function point(n){
   const c=chart.querySelector('#cross');if(!plot||!c)return;
   const p=n===null?null:plot.on[n];plot.at=p?n:null;
-  c.innerHTML=p?`<line x1="${plot.x(p.i)}" x2="${plot.x(p.i)}" y1="${plot.T}" y2="${plot.bottom}" stroke="var(--soft)"/><circle cx="${plot.x(p.i)}" cy="${plot.y(p.wpm)}" r="4.5" fill="var(--line)"/>`:'';
+  c.innerHTML=p?`<radialGradient id="near" gradientUnits="userSpaceOnUse" cx="${plot.x(p.i)}" cy="${plot.y(p.wpm)}" r="90"><stop stop-color="var(--line)" stop-opacity=".75"/><stop offset="1" stop-color="var(--line)" stop-opacity="0"/></radialGradient><line x1="${plot.x(p.i)}" x2="${plot.x(p.i)}" y1="${plot.T}" y2="${plot.bottom}" stroke="var(--soft)" stroke-opacity=".7"/><polyline fill="none" stroke="url(#near)" stroke-width="7" stroke-linejoin="round" filter="url(#soft)" points="${plot.line}"/><circle cx="${plot.x(p.i)}" cy="${plot.y(p.wpm)}" r="17" fill="url(#halo)"/><circle cx="${plot.x(p.i)}" cy="${plot.y(p.wpm)}" r="4.5" fill="var(--line)"/>`:'';
   $('read').textContent=p?`${p.name}: ${p.wpm.toFixed(1)} wpm, ${span(p.seconds)} counted`:'';
 }
 chart.onpointermove=chart.onpointerdown=e=>{if(!plot?.on.length)return;const px=e.clientX-chart.getBoundingClientRect().left;let b=0;plot.on.forEach((p,i)=>{if(Math.abs(plot.x(p.i)-px)<Math.abs(plot.x(plot.on[b].i)-px))b=i});point(b)};
@@ -316,7 +326,7 @@ chart.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(!d||!plot?.on.
 
 const opt=(v,t,sel)=>`<option value="${v}"${v===sel?' selected':''}>${t}</option>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-const COMMON=['en','de','es','fr','zh-Hant','zh-Hans','ja','ko'];
+const COMMON=['en','de','es','fr','zh-Hant','ja','ko'];
 function draw(){
   dress();const s=rec.settings,l=lang(),c=code(),blocked=mac&&!now.permission;
   $('permission').hidden=!blocked||view!=='home';$('home').hidden=blocked||view!=='home';$('settings').hidden=view!=='settings';$('test').hidden=view!=='test';
@@ -326,6 +336,7 @@ function draw(){
   if(document.activeElement!==$('language'))$('language').innerHTML=(mac?seen:[...new Set([...COMMON,...seen])]).map(k=>opt(esc(k),esc(nameOf(k)),c)).join('');
   if(view==='home'&&!blocked)drawHome(l,s);
   if(view==='settings')drawSettings(l,s,c);
+  tellToolbar();
 }
 function drawHome(l,s){
   const keys=range==='today'?[dayKey()]:Object.keys(l.days).filter(k=>k>=dayKey(daysAgo(range==='month'?29:363)));
@@ -358,7 +369,7 @@ function drawSettings(l,s,c){
   $('themeNote').textContent=s.theme==='custom'&&weak.length?`Hard to read on this background: ${weak.join(', ')}.`:s.theme==='auto'?'Facade by day, Signature by night.':'';
   $('mac').hidden=$('reveal').hidden=!mac;
   if(mac){for(const k of['menuBar','dock'])$(k).checked=s[k];$('login').checked=now.login;$('menuShows').value=s.menuShows}
-  $('dataNote').textContent=mac?'One file on this Mac holds counts and durations. No text, no keys, no app names, and no network access.':'Counts and durations stay in this browser. What you write is never saved.';
+  $('dataNote').textContent=mac?'One file on this Mac holds counts and durations. No text, no keys, no app names. Cadenza never uses the network.':'Counts and durations stay in this browser. What you write is never saved.';
 }
 new ResizeObserver(()=>{if(view==='home')drawChart()}).observe(chart);
 
@@ -380,7 +391,17 @@ $('reveal').onclick=()=>tell({do:'reveal'});$('allow').onclick=()=>tell({do:'per
 let armed=false;function disarm(){armed=false;$('erase').textContent='Erase everything'}
 $('erase').onclick=()=>{if(!armed){armed=true;$('erase').textContent='Erase for good? Press again';return}disarm();sample=false;const s=rec.settings;rec=blank();rec.settings=s;if(mac)tell({do:'erase'});save();draw()};
 $('erase').onblur=disarm;
-window.cadenza={receive(m){rec=m.record;now=m.now;if(view!=='test')draw()}};
+window.cadenza={receive(m){rec=m.record;now=m.now;root.style.setProperty('--top',(m.top||0)+'px');if(view!=='test')draw()}};
+
+/* On the Mac these controls live in the window's toolbar, in the system's own Liquid Glass. */
+let told='';
+function tellToolbar(){if(!mac)return;const v={do:'view',view,range,look:rec.settings.theme||'signature'},k=JSON.stringify(v);if(k!==told){told=k;tell(v)}}
+Object.assign(window.cadenza,{
+  range(r){range=r;$('read').textContent='';view==='home'?draw():go('home')},
+  look:setTheme,
+  settings(){$('nav').click()}
+});
+if(mac){root.classList.add('mac');$('ranges').prepend($('language'))}
 
 /* ---------- typing in the page (web only) ---------- */
 const live=new Engine(START);
@@ -408,8 +429,7 @@ en:"The orchestra stops, and for a minute the soloist is alone. There is no cond
 de:"Das Orchester verstummt, und eine Minute lang ist die Solistin allein. Kein Dirigent gibt den Takt vor, niemand spielt mit. Sie spielt, was ihre Hände seit Jahren üben, etwas schneller als geplant, und der Saal beugt sich vor. Eine gute Kadenz klingt wie gerade erfunden. Das ist sie nie. Jeder Lauf war einmal langsam, dann gleichmäßig, dann schnell, und erst danach klang er nach Freiheit. Nach dem letzten Ton heben die anderen ihre Bögen und setzen wieder ein, als wäre nichts gewesen. ",
 es:"La orquesta calla y durante un minuto la solista se queda sola. No hay director que marque el compás ni nadie que la acompañe. Toca lo que sus manos llevan años practicando, un poco más rápido de lo previsto, y la sala se inclina para escuchar. Una buena cadencia parece inventada en el momento. Nunca lo es. Cada pasaje fue lento, luego parejo, luego veloz, y solo entonces empezó a sonar a libertad. Con la última nota, los demás levantan el arco y vuelven a entrar como si nada. ",
 fr:"L’orchestre se tait et, pendant une minute, la soliste reste seule. Aucun chef ne bat la mesure, personne ne joue avec elle. Elle joue ce que ses mains répètent depuis des années, un peu plus vite que prévu, et la salle se penche pour écouter. Une bonne cadence semble inventée sur le moment. Elle ne l’est jamais. Chaque trait a été lent, puis régulier, puis rapide, et alors seulement il a sonné comme la liberté. Après la dernière note, les autres lèvent leur archet et reprennent. ",
-"zh-Hant":"樂團靜了下來，接下來的一分鐘，舞台上只剩獨奏者一個人。沒有指揮替她數拍子，也沒有人能讓她躲在身後。她彈的是雙手練了好多年的段落，比原先計畫的稍快一些，全場的聽眾都不自覺地往前傾。好的華彩樂段聽起來像是當場即興，其實從來不是。每一串音都曾經很慢，後來平均，再後來才快，最後才聽得出自由。最後一個音落下，其他人舉起琴弓，若無其事地接了回來。",
-"zh-Hans":"乐团静了下来，接下来的一分钟，舞台上只剩独奏者一个人。没有指挥替她数拍子，也没有人能让她躲在身后。她弹的是双手练了好多年的段落，比原先计划的稍快一些，全场的听众都不自觉地往前倾。好的华彩乐段听起来像是当场即兴，其实从来不是。每一串音都曾经很慢，后来平均，再后来才快，最后才听得出自由。最后一个音落下，其他人举起琴弓，若无其事地接了回来。"};
+"zh-Hant":"樂團靜了下來，接下來的一分鐘，舞台上只剩獨奏者一個人。沒有指揮替她數拍子，也沒有人能讓她躲在身後。她彈的是雙手練了好多年的段落，比原先計畫的稍快一些，全場的聽眾都不自覺地往前傾。好的華彩樂段聽起來像是當場即興，其實從來不是。每一串音都曾經很慢，後來平均，再後來才快，最後才聽得出自由。最後一個音落下，其他人舉起琴弓，若無其事地接了回來。"};
 const chars=s=>[...s];let trial=null;
 function startTest(seconds){
   stopTest();const c=code(),src=TEXT[c]||TEXT[Object.keys(TEXT).find(k=>k.split('-')[0]===c.split('-')[0])]||TEXT.en;

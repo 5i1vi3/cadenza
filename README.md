@@ -45,13 +45,17 @@ The language comes from the current input source, or you can choose one. Each ke
 
 Facade (light), Office (dark) and Signature (midnight) switch from the top of the window. Settings adds Match the system, and Custom colors for the background, text, main number and graph.
 
-The numerals are designed for Perandory, which has to be [added before building](Resources/Fonts/README.md).
+The numerals are set in Noto Serif Condensed, included under the [SIL Open Font License](Resources/Fonts/OFL.txt).
+
+On macOS 26 and later the toolbar is Liquid Glass. Earlier versions get their own standard toolbar.
 
 ## What it can see
 
 Input Monitoring is a serious permission, so here is all of it. Cadenza asks for a listen-only event tap. For each key press it reads the key code once, sorts it into *text*, *delete* or *other*, and drops it. That happens in [`Keyboard.swift`](Sources/Cadenza/Keyboard.swift), in `kind(of:)`. macOS hides password fields from such taps.
 
 Saved in `~/Library/Application Support/Cadenza/record.json`: characters, seconds and segment counts per day (per half hour for the current day), the gap histogram, your starting points and your settings. Never which keys, what text, or which app.
+
+Everything works offline. The app has no networking code, and the page in its window is blocked from loading anything but its own files. The record is saved within about 20 seconds of typing, and before the Mac sleeps or the app quits.
 
 ## Energy
 

@@ -12,6 +12,7 @@ cp -R build/Cadenza.app /Applications/
 open /Applications/Cadenza.app
 sleep 6
 screencapture -x build/first.png || true
+echo "Network connections: $(sudo lsof -nP -i 2>/dev/null | grep -c -E "^(Cadenza|com.apple.*WebKit)" || true)"
 open -a TextEdit
 sleep 3
 osascript <<'A'
