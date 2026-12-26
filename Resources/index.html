@@ -19,7 +19,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-main{max-width:920px;margin:0 auto;padding:24px clamp(20px,5vw,48px) 40px}
+main{max-width:920px;margin:0 auto;padding:clamp(4px,3vh,24px) clamp(20px,5vw,48px) 24px}
 h1,h2,p,dl,dd{margin:0;font-weight:400}
 .big,h2,.fig b{font-family:Perandory,Didot,"Bodoni 72",serif;font-weight:400;font-variant-numeric:lining-nums}
 button,select,input,textarea{font:inherit;color:inherit}
@@ -339,7 +339,7 @@ function drawHome(l,s){
   $('sample').hidden=!sample;
   document.querySelectorAll('#ranges button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.r===range));
   let best=null;for(const k in l.days){const x=sum([l.days[k].total],s.minimum),v=speed(x);if(x.seconds>=60&&(!best||v>best.v))best={v,k}}
-  $('figs').innerHTML=[[span(t.seconds),'of typing counted'],[t.segments.toLocaleString('en'),s.minimum?`segments over ${s.minimum} s`:'segments'],[limitOf(code()).toFixed(2)+' s',s.learns?'pause limit, learned':'pause limit, fixed'],[best?Math.round(best.v):'–',best?'best day, '+fmtDay(best.k):'best day']].map(([a,b])=>`<div class="fig"><b>${String(a).replace(/ (\w+)$/,' <small>$1</small>')}</b><span>${b}</span></div>`).join('');
+  $('figs').innerHTML=[[span(t.seconds),'of typing counted'],[t.segments.toLocaleString('en'),(t.segments===1?'segment':'segments')+(s.minimum?` over ${s.minimum} s`:'')],[limitOf(code()).toFixed(2)+' s',s.learns?'pause limit, learned':'pause limit, fixed'],[best?Math.round(best.v):'–',best?'best day, '+fmtDay(best.k):'best day']].map(([a,b])=>`<div class="fig"><b>${String(a).replace(/ (\w+)$/,' <small>$1</small>')}</b><span>${b}</span></div>`).join('');
   drawChart();
 }
 function drawSettings(l,s,c){

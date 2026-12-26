@@ -26,7 +26,7 @@ final class Panel: NSObject, NSWindowDelegate, WKNavigationDelegate {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .nonPersistent()
         page = WKWebView(frame: .zero, configuration: configuration)
-        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 760, height: 720),
+        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 760, height: 800),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                           backing: .buffered, defer: true)
         super.init()
@@ -54,6 +54,9 @@ final class Panel: NSObject, NSWindowDelegate, WKNavigationDelegate {
                 page.leadingAnchor.constraint(equalTo: content.leadingAnchor),
                 page.trailingAnchor.constraint(equalTo: content.trailingAnchor),
             ])
+        }
+        if let screen = NSScreen.main?.visibleFrame, screen.height < window.frame.height {
+            window.setContentSize(NSSize(width: 760, height: screen.height - 28))
         }
         window.center()
         window.setFrameAutosaveName("Cadenza")
