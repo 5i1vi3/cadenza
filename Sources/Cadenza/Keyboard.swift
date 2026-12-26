@@ -88,7 +88,7 @@ final class Keyboard {
               let pointer = TISGetInputSourceProperty(source, kTISPropertyInputSourceLanguages) else { return "en" }
         let languages = Unmanaged<CFArray>.fromOpaque(pointer).takeUnretainedValue() as? [String]
         guard let first = languages?.first, !first.isEmpty else { return "en" }
-        return first.hasPrefix("zh") ? first : String(first.prefix { $0 != "-" })
+        return first.hasPrefix("zh") ? "zh-Hant" : String(first.prefix { $0 != "-" })
     }
 
     static let languageChanged = Notification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String)
