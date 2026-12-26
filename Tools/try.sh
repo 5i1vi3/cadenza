@@ -34,10 +34,12 @@ sleep 3
 open /Applications/Cadenza.app
 sleep 3
 screencapture -x build/window.png || true
-osascript -e 'tell application "System Events" to click at {721, 61}'; sleep 1
+osascript -e 'tell application "System Events" to click at {795, 61}'; sleep 1
 osascript -e 'tell application "System Events" to click at {583, 61}'; sleep 2
 screencapture -x build/first.png
 osascript -e 'tell application "System Events" to click at {873, 61}'; sleep 2
+osascript -e 'tell application "System Events" to click at {419, 427}'; sleep 1
+osascript -e 'tell application "System Events" to keystroke "The orch"'; sleep 1
 screencapture -x build/window.png
 osascript -e 'tell application "System Events" to keystroke "w" using command down'
 sleep 3
