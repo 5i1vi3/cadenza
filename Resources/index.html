@@ -339,7 +339,7 @@ function drawHome(l,s){
   $('sample').hidden=!sample;
   document.querySelectorAll('#ranges button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.r===range));
   let best=null;for(const k in l.days){const x=sum([l.days[k].total],s.minimum),v=speed(x);if(x.seconds>=60&&(!best||v>best.v))best={v,k}}
-  $('figs').innerHTML=[[span(t.seconds),'of typing counted'],[t.segments.toLocaleString('en'),s.minimum?`segments over ${s.minimum} s`:'segments'],[limitOf(code()).toFixed(2)+' s',s.learns?'pause limit, learned':'pause limit, fixed'],[best?Math.round(best.v):'–',best?'best day, '+fmtDay(best.k):'best day']].map(([a,b])=>`<div class="fig"><b>${a.replace(/ (\w+)$/,' <small>$1</small>')}</b><span>${b}</span></div>`).join('');
+  $('figs').innerHTML=[[span(t.seconds),'of typing counted'],[t.segments.toLocaleString('en'),s.minimum?`segments over ${s.minimum} s`:'segments'],[limitOf(code()).toFixed(2)+' s',s.learns?'pause limit, learned':'pause limit, fixed'],[best?Math.round(best.v):'–',best?'best day, '+fmtDay(best.k):'best day']].map(([a,b])=>`<div class="fig"><b>${String(a).replace(/ (\w+)$/,' <small>$1</small>')}</b><span>${b}</span></div>`).join('');
   drawChart();
 }
 function drawSettings(l,s,c){

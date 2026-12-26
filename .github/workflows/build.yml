@@ -14,24 +14,15 @@ jobs:
       - uses: actions/checkout@v4
       - run: swift test
       - run: ./build.sh universal
-      - name: Open it and measure it at rest
-        run: |
-          open build/Cadenza.app
-          sleep 8
-          pid=$(pgrep -x Cadenza)
-          screencapture -x build/window.png || true
-          osascript -e 'tell application "System Events" to keystroke "w" using command down' || true
-          sleep 3
-          before=$(ps -o time= -p "$pid"); sleep 30; after=$(ps -o time= -p "$pid")
-          echo "CPU time over 30 idle seconds: $before to $after"
-          echo "Memory (KB): $(ps -o rss= -p "$pid")"
+      - run: ./Tools/try.sh
       - run: cd build && ditto -c -k --keepParent Cadenza.app Cadenza.zip
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: Cadenza
           path: |
             build/Cadenza.zip
-            build/window.png
+            build/*.png
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: mac
