@@ -92,7 +92,11 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func schedule(after delay: Double) {
-        guard tick == nil else { return }
+        if let tick {
+            // A save may be waiting minutes away. Anything sooner takes its place.
+            guard tick.fireDate.timeIntervalSinceNow > delay else { return }
+            tick.invalidate()
+        }
         let timer = Timer(timeInterval: delay, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated { self?.settle() }
         }
@@ -255,7 +259,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func handle(_ message: [String: Any]) {
         switch message["do"] as? String {
         case "ready":
-            break
+            keep(engine.settle(at: Keyboard.now))
         case "settings":
             guard let raw = message["settings"], let data = try? JSONSerialization.data(withJSONObject: raw),
                   let settings = try? JSONDecoder().decode(Settings.self, from: data) else { return }
