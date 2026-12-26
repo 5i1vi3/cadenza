@@ -1,0 +1,62 @@
+# Cadenza
+
+A typing speed meter for the Mac menu bar. It runs in the background, counts while you type in any app, and leaves out the time you spend thinking.
+
+No account, no ads, no network access. One small file on your Mac holds the numbers.
+
+## Install
+
+Needs macOS 13 or later and Apple's command line tools (`xcode-select --install`).
+
+```sh
+git clone https://github.com/5i1vi3/cadenza.git
+cd cadenza
+./build.sh install
+```
+
+macOS then asks for **Input Monitoring**. Turn on Cadenza in System Settings, Privacy & Security, Input Monitoring, and press Relaunch in the app.
+
+The app is not notarized by Apple, so a copy you download instead of building needs System Settings, Privacy & Security, Open Anyway on first launch. After an update macOS asks for Input Monitoring again, because the permission belongs to one exact build.
+
+## How speed is measured
+
+1. Typing is split into **segments**. A pause longer than the limit ends one. The pause itself is never counted.
+2. Speed is all the characters in the segments, divided by five, over all their minutes. Long segments weigh more than short ones.
+3. A deleted character is subtracted and its time stays in. Shortcuts, arrow keys, tab and held keys end the segment.
+4. A run above 300 wpm is a text expander, and is dropped.
+
+### The pause limit
+
+It starts at 0.5 seconds, the threshold [Chukharev-Hudilainen (2014)](https://doi.org/10.17239/jowr-2014.06.01.3) derived from the keystrokes of people chatting.
+
+Then it learns, separately for each language. Cadenza keeps a histogram of the gaps between your keys and sets the limit two standard deviations above your median gap, on a log scale. The deviation is taken from the short side, because thinking pauses only stretch the long side. The starting value counts as 1,000 gaps, so the limit moves gradually, and it stays between 0.25 and 1.2 seconds. This rule is a design choice of this project, not a published method.
+
+You can fix the limit yourself in Settings, or count only segments longer than 1 to 30 seconds. The segment setting applies to your past as well.
+
+### Starting point
+
+Enter a speed you know, or take a 30 or 60 second test. The test uses the same pause rule as daily typing, so the two compare. Speeds from other sites usually include pauses, which makes them read lower.
+
+### Languages
+
+The language comes from the current input source, or you can choose one. Each keeps its own history. For input methods such as Zhuyin, five keystrokes count as a word, so the figure is keystroke speed and not characters per minute.
+
+## What it can see
+
+Input Monitoring is a serious permission, so here is all of it. Cadenza asks for a listen-only event tap. For each key press it reads the key code once, sorts it into *text*, *delete* or *other*, and drops it. That happens in [`Keyboard.swift`](Sources/Cadenza/Keyboard.swift), in `kind(of:)`. macOS hides password fields from such taps.
+
+Saved in `~/Library/Application Support/Cadenza/record.json`: characters, seconds and segment counts per day (per half hour for the current day), the gap histogram, your starting points and your settings. Never which keys, what text, or which app.
+
+## Energy
+
+There is no repeating timer. A key press schedules at most one short tick, and when you stop typing Cadenza has nothing left to do. The window is a web view that exists only while it is open.
+
+## Code
+
+| Path | |
+|---|---|
+| `Sources/CadenzaCore` | segments, learning and totals, with tests |
+| `Sources/Cadenza` | the Mac app: key tap, menu bar, window |
+| `Resources/index.html` | the interface; opened in a browser it runs on its own |
+
+`swift test` runs the tests. MIT license.

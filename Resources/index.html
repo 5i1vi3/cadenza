@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--web-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<!--/web-->
+<title>Cadenza</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#070725);--ink:light-dark(#070725,#f4f3ef);--soft:light-dark(#66667a,#a3a3ba);--rule:light-dark(#d9d9e0,#2b2b4a);--line:light-dark(#070725,#fad2a5);--mark:light-dark(#b8692b,#fad2a5);--bad:light-dark(#b3142e,#ff8b94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+main{max-width:920px;margin:0 auto;padding:24px clamp(20px,5vw,48px) 40px}
+h1,h2,p,dl,dd{margin:0;font-weight:400}
+.big,h2,.fig b{font-family:Didot,"Bodoni 72","Bodoni Moda",serif;font-weight:400;font-variant-numeric:lining-nums}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;min-height:44px;cursor:pointer;text-underline-offset:5px;text-decoration-thickness:1px}
+button:hover{text-decoration:underline}
+.act{text-decoration:underline}
+select,input[type=number]{background:none;border:0;border-bottom:1px solid var(--soft);border-radius:0;height:36px;padding:0 2px}
+select{field-sizing:content;max-width:100%;text-overflow:ellipsis;appearance:none;-webkit-appearance:none;padding-right:18px;cursor:pointer;background:linear-gradient(45deg,transparent 50%,var(--soft) 50%) calc(100% - 7px) 15px/5px 5px no-repeat,linear-gradient(-45deg,transparent 50%,var(--soft) 50%) calc(100% - 2px) 15px/5px 5px no-repeat}
+option{background:var(--bg);color:var(--ink)}
+input[type=number]{width:76px;-moz-appearance:textfield}
+input[type=checkbox],input[type=radio]{accent-color:var(--ink);width:16px;height:16px;margin:0}
+:focus-visible{outline:2px solid var(--mark);outline-offset:3px}
+.soft{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+header{display:flex;align-items:center;gap:24px}
+header h1{font-size:16px;font-weight:600;flex:1}
+</style>
+<header>
+  <h1>Cadenza</h1>
+  <select id="language" aria-label="Language"></select>
+  <button id="power" role="switch"></button>
+  <button id="nav">Settings</button>
+</header>
+
+<style>
+#permission{padding:15vh 0 10vh;max-width:34em}
+#permission h2{font-size:clamp(32px,6vw,48px);line-height:1.08;margin-bottom:18px}
+#permission p{margin-bottom:12px}#permission button{margin-right:28px}
+</style>
+<section id="permission" hidden>
+  <h2>macOS has to let Cadenza hear the keyboard</h2>
+  <p>Turn on Cadenza under Privacy &amp; Security, Input Monitoring. Then relaunch it.</p>
+  <p class="soft">It listens for when a key goes down, and forgets which key it was. If the switch is already on from an older version, remove Cadenza from the list and add it again.</p>
+  <button class="act" id="allow">Open System Settings</button><button class="act" id="relaunch">Relaunch</button>
+</section>
+
+<style>
+.lead{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:0 clamp(18px,4vw,40px);padding:clamp(20px,5vw,44px) 0 clamp(16px,3vw,28px)}
+.big{font-size:clamp(116px,25vw,216px);line-height:.86;letter-spacing:-.035em;margin-left:-.04em}
+.lead p{max-width:22em}.lead p+p{color:var(--soft)}
+#delta b{font-weight:600;color:var(--mark)}
+#chart{display:block;width:100%;height:clamp(180px,30vw,250px);overflow:visible;touch-action:pan-y}
+#chart text{font-size:13px;fill:var(--soft);font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--bg);stroke-width:5px}
+.ranges{display:flex;gap:24px;align-items:center}
+.ranges button{color:var(--soft)}.ranges button[aria-pressed=true]{color:var(--ink);text-decoration:underline}
+#read{flex:1;text-align:right;font-variant-numeric:tabular-nums}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px;border-top:1px solid var(--ink);margin-top:20px;padding-top:12px}
+.fig b{display:block;font-size:clamp(26px,4.6vw,38px);line-height:1.15;white-space:nowrap}
+.fig span{color:var(--soft);font-size:14px;display:block;line-height:1.35}
+#web{margin-top:36px}
+#web textarea,#entry{display:block;width:100%;background:none;border:0;border-bottom:1px solid var(--ink);border-radius:0;padding:8px 0;resize:none;outline-offset:6px;font-size:20px;line-height:1.45}
+#web p{margin-top:10px;font-size:14px;color:var(--soft)}#web a{color:var(--ink);text-underline-offset:4px}
+textarea::placeholder{color:var(--soft);opacity:1}
+@media(max-width:560px){header{gap:16px}#language{max-width:32vw}.lead{grid-template-columns:1fr;gap:16px}.figs{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}.ranges{gap:18px;flex-wrap:wrap}#read{flex-basis:100%;text-align:left;order:3;min-height:24px}}
+</style>
+<section id="home">
+  <div class="lead">
+    <div class="big" id="wpm">–</div>
+    <div><p id="unit"></p><p id="delta"></p><p id="sample" hidden>Sample history, until you type.</p></div>
+  </div>
+  <svg id="chart" role="img" tabindex="0"></svg>
+  <div class="ranges" id="ranges"><button data-r="today">Today</button><button data-r="month">30 days</button><button data-r="year">Year</button><span id="read" class="soft" aria-live="polite"></span></div>
+  <div class="figs" id="figs"></div>
+  <div id="web" hidden>
+    <textarea id="pad" rows="2" placeholder="Write anything here. Stop, think, start again." aria-label="Writing area" spellcheck="false" autocomplete="off"></textarea>
+    <p>This page hears only its own keys. <a href="https://github.com/5i1vi3/cadenza">The Mac app</a> counts wherever you type.</p>
+  </div>
+</section>
+
+<style>
+#settings,#test{padding-top:clamp(24px,5vw,48px)}
+#settings dl>div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:6px 28px;border-top:1px solid var(--rule);padding:16px 0}
+#settings dl>div:first-child{border-top-color:var(--ink)}
+dt{font-weight:600;padding-top:6px}
+dd label,dd .row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:36px}
+dd .row button{margin-right:14px;min-height:36px}
+dd p{font-size:14px;color:var(--soft);margin-top:4px;max-width:36em}
+@media(max-width:560px){#settings dl>div{grid-template-columns:1fr}}
+</style>
+<section id="settings" hidden>
+  <dl>
+    <div><dt>Pauses</dt><dd>
+      <label><input type="radio" name="limit" id="learns"> <span id="learned"></span></label>
+      <label><input type="radio" name="limit" id="fixed"> Fixed at <input type="number" id="limit" min="0.1" max="3" step="0.05" aria-label="Pause limit in seconds"> seconds</label>
+      <p>A longer pause than this ends a segment, and the pause itself is never counted.</p></dd></div>
+    <div><dt>Segments</dt><dd>
+      <div class="row">Count <select id="minimum" aria-label="Which segments count"></select></div>
+      <p>Applies to your whole history, so you can switch back and forth.</p></dd></div>
+    <div><dt id="startLabel">Starting point</dt><dd>
+      <div class="row"><input type="number" id="base" min="1" max="300" step="1" aria-label="Starting speed in words per minute"> words per minute</div>
+      <div class="row"><button class="act" data-test="30">30-second test</button><button class="act" data-test="60">60-second test</button></div>
+      <p id="baseNote"></p></dd></div>
+    <div><dt>Language</dt><dd>
+      <div class="row">Count typing as <select id="countAs" aria-label="Count typing as"></select></div>
+      <p>Each language keeps its own history, pause limit and starting point. Five keystrokes make a word, so Chinese input is measured in keystrokes, not characters.</p></dd></div>
+    <div id="mac"><dt>On your Mac</dt><dd>
+      <label><input type="checkbox" id="menuBar"> Show in the menu bar</label>
+      <div class="row">Menu bar shows <select id="menuShows" aria-label="Menu bar shows"><option value="pace">current pace</option><option value="today">today’s average</option><option value="icon">only the icon</option></select></div>
+      <label><input type="checkbox" id="dock"> Show in the Dock</label>
+      <label><input type="checkbox" id="login"> Open at login</label>
+      <p>With both hidden, Cadenza keeps counting. Open it again from Applications to see this window.</p></dd></div>
+    <div><dt>Your data</dt><dd>
+      <div class="row"><button class="act" id="reveal">Show the file</button><button class="act" id="erase">Erase everything</button></div>
+      <p id="dataNote"></p></dd></div>
+  </dl>
+</section>
+
+<style>
+#passage{font-size:clamp(20px,3vw,25px);line-height:1.6;height:8em;overflow:hidden;color:var(--soft);margin-bottom:20px}
+#passage .ok{color:var(--ink)}#passage .no{color:var(--bad);text-decoration:underline}
+#clock{font-size:clamp(56px,10vw,88px);letter-spacing:-.02em;margin-bottom:16px}
+#test .row{display:flex;gap:28px;margin-top:12px}
+</style>
+<section id="test" hidden>
+  <div class="big" id="clock"></div>
+  <p id="passage"></p>
+  <textarea id="entry" rows="2" aria-label="Type the passage here" placeholder="The clock starts with your first key." spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+  <p id="result" role="status"></p>
+  <div class="row"><button class="act" id="keep" hidden>Use as starting point</button><button class="act" id="again" hidden>Try again</button><button class="act" id="leave">Cancel</button></div>
+</section>
+</main>
+
+<script>
+{
+/* ---------- shared rules: a mirror of Sources/CadenzaCore ---------- */
+const EDGES=[0,1,2,3,5,10,20,30], START=.5;
+const tally=()=>({characters:0,seconds:0,segments:0}), bands=()=>EDGES.map(tally);
+const blankLanguage=()=>({baseline:null,rhythm:Array(64).fill(0),days:{}});
+const blank=()=>({version:1,settings:{learns:true,limit:START,minimum:0,language:'auto',menuBar:true,dock:false,menuShows:'pace'},languages:{}});
+const sum=(list,min)=>{const o=tally();for(const b of list)b?.forEach((t,i)=>{if(EDGES[i]>=min)for(const k in o)o[k]+=t[k]});return o};
+const speed=t=>t.seconds>0?t.characters/5/(t.seconds/60):null;
+
+function learn(h,gap){
+  if(!(gap>=.02&&gap<5))return;
+  h[Math.min(63,Math.floor(Math.log(gap/.02)/Math.log(250)*64))]++;
+  if(h.reduce((a,b)=>a+b,0)>20000)h.forEach((c,i)=>h[i]=Math.round(c*5)/10);
+}
+function learnedLimit(h){
+  const n=(h||[]).reduce((a,b)=>a+b,0);if(!n)return START;
+  const q=p=>{let seen=0;for(let i=0;i<64;i++)if(h[i]){if(seen+h[i]>=p*n)return Math.log(.02)+(i+(p*n-seen)/h[i])*Math.log(250)/64;seen+=h[i]}return Math.log(5)};
+  const mid=q(.5),own=mid+2*(mid-q(.16));
+  return Math.min(1.2,Math.max(.25,Math.exp((Math.log(START)*1000+own*n)/(1000+n))));
+}
+class Engine{
+  constructor(limit){this.limit=limit;this.last=null;this.chars=0;this.secs=0;this.text=false}
+  press(kind,t){
+    if(kind==='boundary')return{ended:this.close()};
+    let ended=null,gap=null;
+    if(this.last!==null){
+      const p=t-this.last;if(kind==='text'&&this.text)gap=p;
+      if(p>=0&&p<=this.limit){this.secs+=p;this.chars+=kind==='text'?1:-1}else ended=this.close();
+    }
+    this.last=t;this.text=kind==='text';return{ended,gap};
+  }
+  settle(t){return this.last!==null&&t-this.last>this.limit&&this.secs>0?this.finish():null}
+  close(){this.last=null;this.text=false;return this.finish()}
+  finish(){const s={characters:Math.max(0,this.chars),seconds:this.secs};this.chars=this.secs=0;return s.seconds>0&&speed(s)<=300?s:null}
+}
+/* sorts a browser key event the way the Mac app sorts a key code */
+function kindOf(e){
+  if(e.repeat||e.metaKey||(e.ctrlKey&&!e.getModifierState('AltGraph')))return'boundary';
+  if(['Shift','Alt','Control','Meta','CapsLock','AltGraph','Dead','Fn'].includes(e.key))return e.key==='Dead'?'text':null;
+  if(e.key==='Backspace')return e.altKey?'boundary':'deletion';
+  if(e.key==='Enter'||e.key.length===1)return'text';
+  if(e.isComposing||e.keyCode===229||e.key==='Process'){
+    if(e.code==='Backspace')return'deletion';
+    if(/^(Key|Digit|Space|Enter|Minus|Equal|Comma|Period|Slash|Semicolon|Quote|Bracket|Back[sq])/.test(e.code))return'text';
+  }
+  return'boundary';
+}
+
+/* ---------- state ---------- */
+const $=id=>document.getElementById(id), mac=window.webkit?.messageHandlers?.cadenza;
+const tell=m=>mac.postMessage(m);
+const pad2=n=>String(n).padStart(2,'0'), dayKey=(d=new Date())=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const daysAgo=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return d};
+const slotNow=()=>{const d=new Date();return d.getHours()*2+(d.getMinutes()>=30?1:0)};
+let rec=blank(), now={language:'en',running:true,permission:true,login:false}, shown=null, range='today', view='home', sample=false;
+
+function sampleRecord(){
+  const r=blank(),l=r.languages.en=blankLanguage();let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+  const put=(b,w,secs)=>{[.12,.13,.15,.25,.2,.1,.05].forEach((p,i)=>{const t=b[i+1];t.seconds+=secs*p;t.characters+=Math.round(w*(.93+.02*i)*5/60*secs*p);t.segments+=Math.ceil(secs*p/(EDGES[i+1]*1.4))})};
+  for(let i=364;i>0;i--){if(rnd()<.12)continue;const b=bands();put(b,57+17*(1-Math.exp(-(364-i)/170))+(rnd()-.5)*7,900+rnd()*2400);l.days[dayKey(daysAgo(i))]={total:b,slots:{}}}
+  const t=l.days[dayKey()]={total:bands(),slots:{}},end=Math.max(6,slotNow());
+  for(let i=Math.max(0,end-13);i<=end;i++){if(rnd()<.2&&i<end)continue;const b=t.slots[i]=bands();put(b,72+(rnd()-.5)*12,120+rnd()*260);b.forEach((x,j)=>{for(const k in x)t.total[j][k]+=x[k]})}
+  l.rhythm=Array.from({length:64},(_,i)=>Math.round(900*Math.exp(-((i-23.5)**2)/42)));
+  l.baseline={wpm:58,date:dayKey(daysAgo(364)),source:'test'};return r;
+}
+if(!mac){
+  let saved=null;try{saved=JSON.parse(localStorage.getItem('cadenza'))}catch{}
+  if(saved?.version===1)rec=saved;else{rec=sampleRecord();sample=true}
+}
+const code=()=>shown||(rec.settings.language==='auto'?now.language:rec.settings.language);
+const lang=()=>rec.languages[code()]||blankLanguage();
+const limitOf=c=>rec.settings.learns?learnedLimit(rec.languages[c]?.rhythm):rec.settings.limit;
+function save(){if(!mac&&!sample)try{localStorage.setItem('cadenza',JSON.stringify(rec))}catch{}}
+function own(){if(!sample)return;const s=rec.settings;rec=blank();rec.settings=s;sample=false}
+function set(k,v){rec.settings[k]=v;if(mac)tell({do:'settings',settings:rec.settings});save();draw()}
+function setBase(w,source){
+  const c=code();if(sample)own();const l=rec.languages[c]??=blankLanguage();
+  l.baseline=w>0?{wpm:Math.round(w*10)/10,date:dayKey(),source}:null;
+  if(mac)tell({do:'baseline',language:c,wpm:l.baseline?.wpm??0,source});save();draw();
+}
+
+/* ---------- words ---------- */
+let names;try{names=new Intl.DisplayNames(['en'],{type:'language'})}catch{}
+const nameOf=c=>{try{return names.of(c)}catch{return c}};
+const span=s=>s<60?`${Math.round(s)} s`:s<3600?`${Math.floor(s/60)} min`:`${(s/3600).toFixed(s<36000?1:0)} h`;
+const fmtDay=(k,o={month:'short',day:'numeric'})=>new Date(k+'T12:00').toLocaleDateString('en',o);
+const clock=i=>`${pad2(i>>1)}:${i%2?'30':'00'}`;
+const ENOUGH=2;
+
+/* ---------- drawing ---------- */
+function points(){
+  const l=lang(),min=rec.settings.minimum,of=list=>{const t=sum(list,min);return{wpm:t.seconds>=ENOUGH?speed(t):null,...t}};
+  if(range==='today'){
+    const s=l.days[dayKey()]?.slots||{},used=Object.keys(s).map(Number),a=Math.max(0,Math.min(...used,slotNow())-1),b=Math.min(47,Math.max(slotNow(),a+4)),out=[];
+    for(let i=a;i<=b;i++)out.push({name:clock(i),tick:i%2?'':clock(i),...of([s[i]])});return out;
+  }
+  if(range==='month')return Array.from({length:30},(_,i)=>{const k=dayKey(daysAgo(29-i));return{name:fmtDay(k),tick:fmtDay(k),...of([l.days[k]?.total])}});
+  return Array.from({length:52},(_,i)=>{const ks=Array.from({length:7},(_,j)=>dayKey(daysAgo((51-i)*7+6-j)));return{name:'Week of '+fmtDay(ks[0]),tick:fmtDay(ks[0],{month:'short'}),...of(ks.map(k=>l.days[k]?.total))}});
+}
+let plot=null;
+const chart=$('chart');
+function drawChart(){
+  const W=chart.clientWidth,H=chart.clientHeight;if(!W)return;
+  const pts=points(),base=lang().baseline?.wpm,vals=pts.map(p=>p.wpm).filter(v=>v!==null);
+  const all=base?[...vals,base]:vals;let lo=all.length?Math.min(...all):40,hi=all.length?Math.max(...all):80;
+  const step=hi-lo>60?20:hi-lo>25?10:5;lo=Math.max(0,Math.floor((lo-2)/step)*step);hi=Math.ceil((hi+2)/step)*step;
+  const L=34,R=8,T=12,B=28,x=i=>L+(W-L-R)*(pts.length>1?i/(pts.length-1):.5),y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  let s='';for(let v=lo;v<=hi;v+=step)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="0" y="${y(v)+4}">${v}</text>`;
+  let lastX=-99,lastT='';pts.forEach((p,i)=>{if(p.tick&&p.tick!==lastT&&x(i)-lastX>=64&&x(i)<W-34){if(i||range==='today')s+=`<text x="${x(i)}" y="${H-4}" text-anchor="${i?'middle':'start'}">${p.tick}</text>`;if(i||range==='today')lastX=x(i)}lastT=p.tick||lastT});
+  if(base)s+=`<line x1="${L}" x2="${W-R}" y1="${y(base)}" y2="${y(base)}" stroke="var(--mark)" stroke-dasharray="2 5" stroke-linecap="round" stroke-width="1.5"/><text x="${W-R}" y="${y(base)+(y(base)>H-B-20?-7:17)}" text-anchor="end" style="fill:var(--mark)">starting point</text>`;
+  const on=pts.map((p,i)=>({...p,i})).filter(p=>p.wpm!==null);
+  s+=`<polyline fill="none" stroke="var(--line)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${on.map(p=>x(p.i)+','+y(p.wpm)).join(' ')}"/>`;
+  const end=on.at(-1);if(end)s+=`<circle cx="${x(end.i)}" cy="${y(end.wpm)}" r="4.5" fill="var(--line)"/>`;
+  if(!on.length)s+=`<text x="${(L+W)/2}" y="${(T+H-B)/2-8}" text-anchor="middle">Nothing typed yet</text>`;
+  s+='<g id="cross"></g>';chart.innerHTML=s;plot={on,x,y,T,bottom:H-B,at:null};
+  chart.setAttribute('aria-label',on.length?`Typing speed, ${Math.round(on[0].wpm)} at ${on[0].name} to ${Math.round(end.wpm)} words per minute at ${end.name}`:'No typing yet');
+}
+function point(n){
+  const c=chart.querySelector('#cross');if(!plot||!c)return;
+  const p=n===null?null:plot.on[n];plot.at=p?n:null;
+  c.innerHTML=p?`<line x1="${plot.x(p.i)}" x2="${plot.x(p.i)}" y1="${plot.T}" y2="${plot.bottom}" stroke="var(--soft)"/><circle cx="${plot.x(p.i)}" cy="${plot.y(p.wpm)}" r="4.5" fill="var(--line)"/>`:'';
+  $('read').textContent=p?`${p.name}: ${p.wpm.toFixed(1)} wpm, ${span(p.seconds)} counted`:'';
+}
+chart.onpointermove=chart.onpointerdown=e=>{if(!plot?.on.length)return;const px=e.clientX-chart.getBoundingClientRect().left;let b=0;plot.on.forEach((p,i)=>{if(Math.abs(plot.x(p.i)-px)<Math.abs(plot.x(plot.on[b].i)-px))b=i});point(b)};
+chart.onpointerleave=chart.onblur=()=>point(null);
+chart.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(!d||!plot?.on.length)return;e.preventDefault();const n=plot.on.length;point(plot.at===null?n-1:Math.min(n-1,Math.max(0,plot.at+d)))};
+
+const opt=(v,t,sel)=>`<option value="${v}"${v===sel?' selected':''}>${t}</option>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const COMMON=['en','de','es','fr','zh-Hant','zh-Hans','ja','ko'];
+function draw(){
+  const s=rec.settings,l=lang(),c=code(),blocked=mac&&!now.permission;
+  $('permission').hidden=!blocked||view!=='home';$('home').hidden=blocked||view!=='home';$('settings').hidden=view!=='settings';$('test').hidden=view!=='test';
+  $('nav').textContent=view==='home'?'Settings':'Done';
+  $('power').hidden=blocked;$('power').textContent=now.running?'Counting':'Paused';$('power').setAttribute('aria-checked',now.running);$('power').setAttribute('aria-label',now.running?'Counting, press to pause':'Paused, press to count');
+  const seen=[...new Set([...Object.keys(rec.languages),c])].sort();
+  if(document.activeElement!==$('language'))$('language').innerHTML=(mac?seen:[...new Set([...COMMON,...seen])]).map(k=>opt(esc(k),esc(nameOf(k)),c)).join('');
+  if(view==='home'&&!blocked)drawHome(l,s);
+  if(view==='settings')drawSettings(l,s,c);
+}
+function drawHome(l,s){
+  const keys=range==='today'?[dayKey()]:Object.keys(l.days).filter(k=>k>=dayKey(daysAgo(range==='month'?29:363)));
+  const t=sum(keys.map(k=>l.days[k]?.total),s.minimum),w=t.seconds>=ENOUGH?speed(t):null,when={today:'today',month:'over 30 days',year:'over a year'}[range];
+  $('wpm').textContent=w===null?'–':Math.round(w);
+  $('unit').textContent='words per minute '+when;
+  const d=$('delta'),b=l.baseline;d.textContent='';
+  if(!b){const a=document.createElement('button');a.className='act';a.textContent='Set a starting point';a.onclick=()=>go('settings');d.append(a)}
+  else if(w===null)d.textContent=`Starting from ${Math.round(b.wpm)}`;
+  else{const n=Math.round(w)-Math.round(b.wpm),e=document.createElement('b');e.textContent=n===0?'Level':`${Math.abs(n)} ${n>0?'faster':'slower'}`;d.append(e,n===0?' with where you started':' than where you started')}
+  $('sample').hidden=!sample;
+  document.querySelectorAll('#ranges button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.r===range));
+  let best=null;for(const k in l.days){const x=sum([l.days[k].total],s.minimum),v=speed(x);if(x.seconds>=60&&(!best||v>best.v))best={v,k}}
+  $('figs').innerHTML=[[span(t.seconds),'of typing counted'],[t.segments.toLocaleString('en'),s.minimum?`segments over ${s.minimum} s`:'segments'],[limitOf(code()).toFixed(2)+' s',s.learns?'pause limit, learned':'pause limit, fixed'],[best?Math.round(best.v):'–',best?'best day, '+fmtDay(best.k):'best day']].map(([a,b])=>`<div class="fig"><b>${a}</b><span>${b}</span></div>`).join('');
+  drawChart();
+}
+function drawSettings(l,s,c){
+  const el=document.activeElement,put=(id,v)=>{if($(id)!==el)$(id).value=v};
+  $('learns').checked=s.learns;$('fixed').checked=!s.learns;put('limit',s.limit.toFixed(2));
+  const n=(l.rhythm||[]).reduce((a,b)=>a+b,0);
+  $('learned').textContent=`Learned from my typing, now ${learnedLimit(l.rhythm).toFixed(2)} seconds`+(n<1000?' (still learning)':'');
+  if($('minimum')!==el)$('minimum').innerHTML=EDGES.map(e=>opt(String(e),e?`only segments longer than ${e} second${e>1?'s':''}`:'every segment',String(s.minimum))).join('');
+  $('startLabel').textContent='Starting point, '+nameOf(c);
+  put('base',l.baseline?Math.round(l.baseline.wpm):'');
+  $('baseNote').textContent=l.baseline?`${l.baseline.source==='test'?'From a test on':'Entered on'} ${fmtDay(l.baseline.date,{month:'long',day:'numeric',year:'numeric'})}.`:'Enter a speed you already know, or take a test.';
+  if($('countAs')!==el)$('countAs').innerHTML=opt('auto',mac?'the keyboard’s input source':'the language chosen above',s.language)+[...new Set([...COMMON,...Object.keys(rec.languages)])].map(k=>opt(esc(k),esc(nameOf(k)),s.language)).join('');
+  $('mac').hidden=$('reveal').hidden=!mac;
+  if(mac){for(const k of['menuBar','dock'])$(k).checked=s[k];$('login').checked=now.login;$('menuShows').value=s.menuShows}
+  $('dataNote').textContent=mac?'One file on this Mac holds counts and durations. No text, no keys, no app names, and no network access.':'Counts and durations stay in this browser. What you write is never saved.';
+}
+new ResizeObserver(()=>{if(view==='home')drawChart()}).observe(chart);
+
+/* ---------- controls ---------- */
+function go(v){view=v;if(v!=='test')stopTest();disarm();draw();scrollTo(0,0)}
+$('nav').onclick=()=>go(view==='home'?'settings':view==='test'?'settings':'home');
+$('power').onclick=()=>{now.running=!now.running;if(mac)tell({do:'running',on:now.running});else flush(live.close());draw()};
+$('language').onchange=e=>{shown=e.target.value;if(!mac){now.language=shown;if(rec.settings.language!=='auto')rec.settings.language=shown;flush(live.close());save()}e.target.blur();draw()};
+$('ranges').onclick=e=>{if(e.target.dataset.r){range=e.target.dataset.r;$('read').textContent='';draw()}};
+$('learns').onchange=()=>set('learns',true);$('fixed').onchange=()=>set('learns',false);
+$('limit').onchange=e=>{const v=Math.min(3,Math.max(.1,+e.target.value||START));rec.settings.learns=false;set('limit',v);e.target.value=v.toFixed(2)};
+$('minimum').onchange=e=>set('minimum',+e.target.value);
+$('base').onchange=e=>setBase(Math.min(300,+e.target.value||0),'entered');
+$('countAs').onchange=e=>{shown=null;if(!mac&&e.target.value!=='auto')now.language=e.target.value;set('language',e.target.value)};
+for(const k of['menuBar','dock'])$(k).onchange=e=>set(k,e.target.checked);
+$('menuShows').onchange=e=>set('menuShows',e.target.value);
+$('login').onchange=e=>tell({do:'login',on:e.target.checked});
+$('reveal').onclick=()=>tell({do:'reveal'});$('allow').onclick=()=>tell({do:'permission'});$('relaunch').onclick=()=>tell({do:'relaunch'});
+let armed=false;function disarm(){armed=false;$('erase').textContent='Erase everything'}
+$('erase').onclick=()=>{if(!armed){armed=true;$('erase').textContent='Erase for good? Press again';return}disarm();sample=false;const s=rec.settings;rec=blank();rec.settings=s;if(mac)tell({do:'erase'});save();draw()};
+$('erase').onblur=disarm;
+window.cadenza={receive(m){rec=m.record;now=m.now;if(view!=='test')draw()}};
+
+/* ---------- typing in the page (web only) ---------- */
+const live=new Engine(START);
+function flush(seg){
+  if(!seg)return;if(sample)own();
+  const l=rec.languages[code()]??=blankLanguage(),k=dayKey();
+  if(!l.days[k]){for(const d in l.days)l.days[d].slots={};l.days[k]={total:bands(),slots:{}}}
+  const at=Math.max(0,EDGES.findLastIndex(e=>seg.seconds>=e));
+  for(const b of[l.days[k].total,l.days[k].slots[slotNow()]??=bands()]){b[at].characters+=seg.characters;b[at].seconds+=seg.seconds;b[at].segments++}
+  save();if(view==='home')draw();
+}
+if(!mac){
+  $('web').hidden=false;let settle;
+  $('pad').addEventListener('keydown',e=>{
+    const k=kindOf(e);if(!k||!now.running)return;
+    live.limit=limitOf(code());const o=live.press(k,e.timeStamp/1000);flush(o.ended);
+    if(o.gap&&!sample)learn((rec.languages[code()]??=blankLanguage()).rhythm,o.gap);
+    clearTimeout(settle);settle=setTimeout(()=>flush(live.settle(performance.now()/1000)),live.limit*1000+40);
+  });
+}
+
+/* ---------- starting test ---------- */
+const TEXT={
+en:"The orchestra stops, and for a minute the soloist is alone. There is no conductor to follow and nobody to hide behind. She plays what her hands have practised for years, a little faster than she planned, and the hall leans forward to listen. A good cadenza sounds invented on the spot. It never is. Every run was slow once, then even, then quick, and only after that did it start to sound like freedom. When the last note lands, the others lift their bows and come back in as if nothing had happened. ",
+de:"Das Orchester verstummt, und eine Minute lang ist die Solistin allein. Kein Dirigent gibt den Takt vor, niemand spielt mit. Sie spielt, was ihre Hände seit Jahren üben, etwas schneller als geplant, und der Saal beugt sich vor. Eine gute Kadenz klingt wie gerade erfunden. Das ist sie nie. Jeder Lauf war einmal langsam, dann gleichmäßig, dann schnell, und erst danach klang er nach Freiheit. Nach dem letzten Ton heben die anderen ihre Bögen und setzen wieder ein, als wäre nichts gewesen. ",
+es:"La orquesta calla y durante un minuto la solista se queda sola. No hay director que marque el compás ni nadie que la acompañe. Toca lo que sus manos llevan años practicando, un poco más rápido de lo previsto, y la sala se inclina para escuchar. Una buena cadencia parece inventada en el momento. Nunca lo es. Cada pasaje fue lento, luego parejo, luego veloz, y solo entonces empezó a sonar a libertad. Con la última nota, los demás levantan el arco y vuelven a entrar como si nada. ",
+fr:"L’orchestre se tait et, pendant une minute, la soliste reste seule. Aucun chef ne bat la mesure, personne ne joue avec elle. Elle joue ce que ses mains répètent depuis des années, un peu plus vite que prévu, et la salle se penche pour écouter. Une bonne cadence semble inventée sur le moment. Elle ne l’est jamais. Chaque trait a été lent, puis régulier, puis rapide, et alors seulement il a sonné comme la liberté. Après la dernière note, les autres lèvent leur archet et reprennent. ",
+"zh-Hant":"樂團靜了下來，接下來的一分鐘，舞台上只剩獨奏者一個人。沒有指揮替她數拍子，也沒有人能讓她躲在身後。她彈的是雙手練了好多年的段落，比原先計畫的稍快一些，全場的聽眾都不自覺地往前傾。好的華彩樂段聽起來像是當場即興，其實從來不是。每一串音都曾經很慢，後來平均，再後來才快，最後才聽得出自由。最後一個音落下，其他人舉起琴弓，若無其事地接了回來。",
+"zh-Hans":"乐团静了下来，接下来的一分钟，舞台上只剩独奏者一个人。没有指挥替她数拍子，也没有人能让她躲在身后。她弹的是双手练了好多年的段落，比原先计划的稍快一些，全场的听众都不自觉地往前倾。好的华彩乐段听起来像是当场即兴，其实从来不是。每一串音都曾经很慢，后来平均，再后来才快，最后才听得出自由。最后一个音落下，其他人举起琴弓，若无其事地接了回来。"};
+const chars=s=>[...s];let trial=null;
+function startTest(seconds){
+  stopTest();const c=code(),src=TEXT[c]||TEXT[Object.keys(TEXT).find(k=>k.split('-')[0]===c.split('-')[0])]||TEXT.en;
+  trial={seconds,goal:chars(src.repeat(3)),engine:new Engine(limitOf(c)),segs:[],start:null,timer:null,composing:false};
+  view='test';draw();$('entry').value='';$('entry').disabled=false;$('clock').textContent=seconds;$('result').textContent='';$('leave').textContent='Cancel';$('keep').hidden=$('again').hidden=true;$('entry').hidden=$('passage').hidden=false;
+  $('passage').lang=c;paint();$('entry').focus();
+}
+function stopTest(){clearInterval(trial?.timer);trial=null}
+function paint(){
+  const typed=chars($('entry').value),at=typed.length,from=Math.max(0,at-90),g=trial.goal;let h='';
+  /* the passage scrolls once you are a few lines in */
+  for(let i=from;i<Math.min(g.length,from+420);i++)h+=i<at?`<span class="${typed[i]===g[i]?'ok':'no'}">${esc(g[i])}</span>`:i===at?`<u>${esc(g[i])}</u>`:esc(g[i]);
+  $('passage').innerHTML=h;
+}
+$('entry').addEventListener('compositionstart',()=>{if(trial)trial.composing=true});
+$('entry').addEventListener('compositionend',()=>{if(trial){trial.composing=false;paint()}});
+$('entry').addEventListener('paste',e=>e.preventDefault());
+$('entry').addEventListener('input',()=>{if(trial&&!trial.composing)paint()});
+$('entry').addEventListener('keydown',e=>{
+  if(!trial)return;if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();return}
+  const k=kindOf(e);if(!k)return;const t=e.timeStamp/1000;
+  if(trial.start===null){if(k!=='text')return;trial.start=t;trial.timer=setInterval(tick,200)}
+  const o=trial.engine.press(k,t);if(o.ended)trial.segs.push(o.ended);
+});
+function tick(){const left=trial.seconds-(performance.now()/1000-trial.start);$('clock').textContent=Math.max(0,Math.ceil(left));if(left<=0)finishTest()}
+function finishTest(){
+  clearInterval(trial.timer);const s=trial.engine.close();if(s)trial.segs.push(s);
+  const typed=chars($('entry').value),right=typed.filter((c,i)=>c===trial.goal[i]).length;
+  const t=trial.segs.reduce((a,b)=>({characters:a.characters+b.characters,seconds:a.seconds+b.seconds}),{characters:0,seconds:0}),w=speed(t);
+  $('entry').disabled=true;$('entry').hidden=$('passage').hidden=true;$('again').hidden=false;$('leave').textContent='Back';
+  $('clock').textContent=w===null?'–':Math.round(w);
+  const ok=w!==null&&typed.length&&right/typed.length>=.7;
+  $('result').textContent=w===null?'Too little typing to measure.':`words per minute, ${Math.round(right/Math.max(1,typed.length)*100)}% accurate. Measured the way your daily typing is, without the pauses.${ok?'':' Too many characters missed the passage to use this one.'}`;
+  $('keep').hidden=!ok;$('keep').onclick=()=>{setBase(w,'test');go('home')};
+}
+document.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>startTest(+b.dataset.test));
+$('again').onclick=()=>startTest(trial.seconds);$('leave').onclick=()=>go('settings');
+
+draw();if(mac)tell({do:'ready'});
+}
+</script>
+</body>
+</html>
