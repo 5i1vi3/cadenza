@@ -238,6 +238,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             panel.onClose = { [weak self] in self?.panel = nil }
             self.panel = panel
         }
+        panel?.ground = record.settings.ground
         panel?.present()
     }
 
@@ -261,6 +262,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             record.settings = settings
             save()
             applySettings()
+            panel?.ground = settings.ground
             updateLanguage()
             return
         case "baseline":

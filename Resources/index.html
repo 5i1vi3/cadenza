@@ -4,18 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!--web-->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src file:">
 <!--/web-->
 <title>Cadenza</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#070725);--ink:light-dark(#070725,#f4f3ef);--soft:light-dark(#66667a,#a3a3ba);--rule:light-dark(#d9d9e0,#2b2b4a);--line:light-dark(#070725,#fad2a5);--mark:light-dark(#b8692b,#fad2a5);--bad:light-dark(#b3142e,#ff8b94)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@font-face{font-family:Perandory;src:url(Fonts/perandory-regular.otf)}
+/* signature: midnight, mint, champagne */
+:root{color-scheme:dark;--bg:#070725;--ink:#f4f3ef;--num:#bee9e9;--line:#fad2a5;
+--soft:color-mix(in srgb,var(--ink) 64%,var(--bg));--rule:color-mix(in srgb,var(--ink) 16%,var(--bg));--halo:color-mix(in srgb,var(--num) 24%,transparent);--bad:#ff8b94}
+/* a limestone facade in the morning */
+:root[data-look=facade]{color-scheme:light;--bg:#efe7da;--ink:#2a231d;--num:#2a231d;--line:#8a5a2b;--soft:#6d6154;--halo:#fffdf8;--bad:#a8182f}
+/* a high floor in Manhattan at dusk */
+:root[data-look=office]{--bg:#2b2e33;--ink:#eceae6;--num:#f3f1ec;--line:#c9d3dc;--soft:#a9adb3}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 main{max-width:920px;margin:0 auto;padding:24px clamp(20px,5vw,48px) 40px}
 h1,h2,p,dl,dd{margin:0;font-weight:400}
-.big,h2,.fig b{font-family:Didot,"Bodoni 72","Bodoni Moda",serif;font-weight:400;font-variant-numeric:lining-nums}
+.big,h2,.fig b{font-family:Perandory,Didot,"Bodoni 72",serif;font-weight:400;font-variant-numeric:lining-nums}
 button,select,input,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;min-height:44px;cursor:pointer;text-underline-offset:5px;text-decoration-thickness:1px}
 button:hover{text-decoration:underline}
@@ -25,7 +31,7 @@ select{field-sizing:content;max-width:100%;text-overflow:ellipsis;appearance:non
 option{background:var(--bg);color:var(--ink)}
 input[type=number]{width:76px;-moz-appearance:textfield}
 input[type=checkbox],input[type=radio]{accent-color:var(--ink);width:16px;height:16px;margin:0}
-:focus-visible{outline:2px solid var(--mark);outline-offset:3px}
+:focus-visible{outline:2px solid var(--line);outline-offset:3px}
 .soft{color:var(--soft)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -36,10 +42,15 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink);width:16px;height
 <style>
 header{display:flex;align-items:center;gap:24px}
 header h1{font-size:16px;font-weight:600;flex:1}
+#looks{display:flex}
+#looks button{width:28px;height:44px;display:grid;place-items:center}
+#looks button::before{content:"";width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--soft)}
+#looks button[aria-pressed=true]::before{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--ink),0 0 10px 3px var(--halo)}
 </style>
 <header>
   <h1>Cadenza</h1>
   <select id="language" aria-label="Language"></select>
+  <div id="looks" role="group" aria-label="Theme"><button data-look="facade" aria-label="Facade, light" title="Facade" style="--a:#efe7da;--b:#8a5a2b"></button><button data-look="office" aria-label="Office, dark" title="Office" style="--a:#2b2e33;--b:#c9d3dc"></button><button data-look="signature" aria-label="Signature, midnight" title="Signature" style="--a:#070725;--b:#bee9e9"></button></div>
   <button id="power" role="switch"></button>
   <button id="nav">Settings</button>
 </header>
@@ -58,22 +69,24 @@ header h1{font-size:16px;font-weight:600;flex:1}
 
 <style>
 .lead{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:0 clamp(18px,4vw,40px);padding:clamp(20px,5vw,44px) 0 clamp(16px,3vw,28px)}
-.big{font-size:clamp(116px,25vw,216px);line-height:.86;letter-spacing:-.035em;margin-left:-.04em}
+.big{font-size:clamp(120px,27vw,232px);line-height:.8;letter-spacing:.012em;margin-left:-.01em}
+.big{color:var(--num);text-shadow:0 0 .16em var(--halo)}#unit{color:var(--num)}
 .lead p{max-width:22em}.lead p+p{color:var(--soft)}
-#delta b{font-weight:600;color:var(--mark)}
+#delta b{font-weight:600;color:var(--line)}
 #chart{display:block;width:100%;height:clamp(180px,30vw,250px);overflow:visible;touch-action:pan-y}
 #chart text{font-size:13px;fill:var(--soft);font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--bg);stroke-width:5px}
 .ranges{display:flex;gap:24px;align-items:center}
 .ranges button{color:var(--soft)}.ranges button[aria-pressed=true]{color:var(--ink);text-decoration:underline}
 #read{flex:1;text-align:right;font-variant-numeric:tabular-nums}
 .figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px;border-top:1px solid var(--ink);margin-top:20px;padding-top:12px}
-.fig b{display:block;font-size:clamp(26px,4.6vw,38px);line-height:1.15;white-space:nowrap}
+.fig b{display:block;font-size:clamp(26px,4.2vw,34px);line-height:1.2;letter-spacing:.045em;white-space:nowrap}
+.fig small{font:15px "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:0}
 .fig span{color:var(--soft);font-size:14px;display:block;line-height:1.35}
 #web{margin-top:36px}
 #web textarea,#entry{display:block;width:100%;background:none;border:0;border-bottom:1px solid var(--ink);border-radius:0;padding:8px 0;resize:none;outline-offset:6px;font-size:20px;line-height:1.45}
 #web p{margin-top:10px;font-size:14px;color:var(--soft)}#web a{color:var(--ink);text-underline-offset:4px}
 textarea::placeholder{color:var(--soft);opacity:1}
-@media(max-width:560px){header{gap:16px}#language{max-width:32vw}.lead{grid-template-columns:1fr;gap:16px}.figs{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}.ranges{gap:18px;flex-wrap:wrap}#read{flex-basis:100%;text-align:left;order:3;min-height:24px}}
+@media(max-width:560px){header{gap:0 16px;flex-wrap:wrap}header h1{flex:1 0 34%}#looks{order:4;margin-left:-6px}#language{order:5;margin-left:auto}.lead{grid-template-columns:1fr;gap:16px}.figs{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}.ranges{gap:18px;flex-wrap:wrap}#read{flex-basis:100%;text-align:left;order:3;min-height:24px}}
 </style>
 <section id="home">
   <div class="lead">
@@ -96,6 +109,11 @@ textarea::placeholder{color:var(--soft);opacity:1}
 dt{font-weight:600;padding-top:6px}
 dd label,dd .row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:36px}
 dd .row button{margin-right:14px;min-height:36px}
+#colors{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 28px;margin-top:8px}
+#colors label{flex-wrap:nowrap}#colors span{flex:1}
+#colors input[type=text]{width:84px;background:none;border:0;border-bottom:1px solid var(--soft);border-radius:0;height:36px;padding:0 2px;font-variant-numeric:tabular-nums}
+#colors input[type=color]{appearance:none;-webkit-appearance:none;flex:none;width:24px;height:24px;padding:0;border:1px solid var(--soft);border-radius:50%;background:none;cursor:pointer;overflow:hidden}
+#colors input[type=color]::-webkit-color-swatch-wrapper{padding:0}#colors input[type=color]::-webkit-color-swatch{border:0}
 dd p{font-size:14px;color:var(--soft);margin-top:4px;max-width:36em}
 @media(max-width:560px){#settings dl>div{grid-template-columns:1fr}}
 </style>
@@ -112,6 +130,9 @@ dd p{font-size:14px;color:var(--soft);margin-top:4px;max-width:36em}
       <div class="row"><input type="number" id="base" min="1" max="300" step="1" aria-label="Starting speed in words per minute"> words per minute</div>
       <div class="row"><button class="act" data-test="30">30-second test</button><button class="act" data-test="60">60-second test</button></div>
       <p id="baseNote"></p></dd></div>
+    <div><dt>Theme</dt><dd>
+      <div class="row"><select id="theme" aria-label="Theme"><option value="facade">Facade, light</option><option value="office">Office, dark</option><option value="signature">Signature, midnight</option><option value="auto">Match the system</option><option value="custom">Custom colors</option></select></div>
+      <div id="colors" hidden></div><p id="themeNote"></p></dd></div>
     <div><dt>Language</dt><dd>
       <div class="row">Count typing as <select id="countAs" aria-label="Count typing as"></select></div>
       <p>Each language keeps its own history, pause limit and starting point. Five keystrokes make a word, so Chinese input is measured in keystrokes, not characters.</p></dd></div>
@@ -130,7 +151,7 @@ dd p{font-size:14px;color:var(--soft);margin-top:4px;max-width:36em}
 <style>
 #passage{font-size:clamp(20px,3vw,25px);line-height:1.6;height:8em;overflow:hidden;color:var(--soft);margin-bottom:20px}
 #passage .ok{color:var(--ink)}#passage .no{color:var(--bad);text-decoration:underline}
-#clock{font-size:clamp(56px,10vw,88px);letter-spacing:-.02em;margin-bottom:16px}
+#clock{font-size:clamp(60px,11vw,96px);margin-bottom:16px}
 #test .row{display:flex;gap:28px;margin-top:12px}
 </style>
 <section id="test" hidden>
@@ -148,7 +169,7 @@ dd p{font-size:14px;color:var(--soft);margin-top:4px;max-width:36em}
 const EDGES=[0,1,2,3,5,10,20,30], START=.5;
 const tally=()=>({characters:0,seconds:0,segments:0}), bands=()=>EDGES.map(tally);
 const blankLanguage=()=>({baseline:null,rhythm:Array(64).fill(0),days:{}});
-const blank=()=>({version:1,settings:{learns:true,limit:START,minimum:0,language:'auto',menuBar:true,dock:false,menuShows:'pace'},languages:{}});
+const blank=()=>({version:1,settings:{learns:true,limit:START,minimum:0,language:'auto',menuBar:true,dock:false,menuShows:'pace',theme:'signature',colors:{},ground:'#070725'},languages:{}});
 const sum=(list,min)=>{const o=tally();for(const b of list)b?.forEach((t,i)=>{if(EDGES[i]>=min)for(const k in o)o[k]+=t[k]});return o};
 const speed=t=>t.seconds>0?t.characters/5/(t.seconds/60):null;
 
@@ -232,6 +253,29 @@ const fmtDay=(k,o={month:'short',day:'numeric'})=>new Date(k+'T12:00').toLocaleD
 const clock=i=>`${pad2(i>>1)}:${i%2?'30':'00'}`;
 const ENOUGH=2;
 
+/* ---------- themes ---------- */
+const PARTS={bg:'Background',ink:'Text',num:'Main number',line:'Graph and accents'},root=document.documentElement;
+const HEX=/^#[0-9a-f]{6}$/i,night=matchMedia('(prefers-color-scheme: dark)');
+const lum=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+const contrast=(a,b)=>{const[x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return(x+.05)/(y+.05)};
+const LOOKS={facade:{bg:'#efe7da',ink:'#2a231d',num:'#2a231d',line:'#8a5a2b'},office:{bg:'#2b2e33',ink:'#eceae6',num:'#f3f1ec',line:'#c9d3dc'},signature:{bg:'#070725',ink:'#f4f3ef',num:'#bee9e9',line:'#fad2a5'}};
+const lookNow=()=>{const t=rec.settings.theme||'signature';return t==='auto'?(night.matches?'signature':'facade'):t};
+const paletteNow=()=>({...LOOKS.signature,...(LOOKS[lookNow()]||rec.settings.colors)});
+function dress(){
+  const l=lookNow(),p=paletteNow(),own=l==='custom',light=lum(p.bg)>.3,st=root.style;root.dataset.look=l;
+  for(const k in PARTS)own?st.setProperty('--'+k,p[k]):st.removeProperty('--'+k);
+  st.colorScheme=own?(light?'light':'dark'):'';own&&light?st.setProperty('--bad','#a8182f'):st.removeProperty('--bad');
+  document.querySelectorAll('#looks button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.look===l));
+  if(mac&&rec.settings.ground!==p.bg){rec.settings.ground=p.bg;tell({do:'settings',settings:rec.settings})}
+}
+function setTheme(t){if(t==='custom'&&!HEX.test(rec.settings.colors?.bg))rec.settings.colors=paletteNow();set('theme',t)}
+$('looks').onclick=e=>{if(e.target.dataset.look)setTheme(e.target.dataset.look)};
+$('theme').onchange=e=>setTheme(e.target.value);
+$('colors').innerHTML=Object.entries(PARTS).map(([k,t])=>`<label><span>${t}</span><input type="color" id="c-${k}" aria-label="${t}, picker"><input type="text" id="h-${k}" maxlength="7" spellcheck="false" aria-label="${t}, hex"></label>`).join('');
+$('colors').addEventListener('input',e=>{const k=e.target.id.slice(2);let v=e.target.value.trim();if(v&&v[0]!=='#')v='#'+v;if(!HEX.test(v))return;rec.settings.colors={...paletteNow(),[k]:v.toLowerCase()};set('theme','custom')});
+$('colors').addEventListener('focusout',()=>setTimeout(draw));
+night.addEventListener('change',()=>draw());
+
 /* ---------- drawing ---------- */
 function points(){
   const l=lang(),min=rec.settings.minimum,of=list=>{const t=sum(list,min);return{wpm:t.seconds>=ENOUGH?speed(t):null,...t}};
@@ -250,12 +294,12 @@ function drawChart(){
   const all=base?[...vals,base]:vals;let lo=all.length?Math.min(...all):40,hi=all.length?Math.max(...all):80;
   const step=hi-lo>60?20:hi-lo>25?10:5;lo=Math.max(0,Math.floor((lo-2)/step)*step);hi=Math.ceil((hi+2)/step)*step;
   const L=34,R=8,T=12,B=28,x=i=>L+(W-L-R)*(pts.length>1?i/(pts.length-1):.5),y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
-  let s='';for(let v=lo;v<=hi;v+=step)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="0" y="${y(v)+4}">${v}</text>`;
+  let s='<defs><radialGradient id="halo"><stop offset=".25" stop-color="var(--line)" stop-opacity=".42"/><stop offset="1" stop-color="var(--line)" stop-opacity="0"/></radialGradient></defs>';for(let v=lo;v<=hi;v+=step)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="0" y="${y(v)+4}">${v}</text>`;
   let lastX=-99,lastT='';pts.forEach((p,i)=>{if(p.tick&&p.tick!==lastT&&x(i)-lastX>=64&&x(i)<W-34){if(i||range==='today')s+=`<text x="${x(i)}" y="${H-4}" text-anchor="${i?'middle':'start'}">${p.tick}</text>`;if(i||range==='today')lastX=x(i)}lastT=p.tick||lastT});
-  if(base)s+=`<line x1="${L}" x2="${W-R}" y1="${y(base)}" y2="${y(base)}" stroke="var(--mark)" stroke-dasharray="2 5" stroke-linecap="round" stroke-width="1.5"/><text x="${W-R}" y="${y(base)+(y(base)>H-B-20?-7:17)}" text-anchor="end" style="fill:var(--mark)">starting point</text>`;
+  if(base)s+=`<line x1="${L}" x2="${W-R}" y1="${y(base)}" y2="${y(base)}" stroke="var(--line)" stroke-dasharray="2 5" stroke-linecap="round" stroke-width="1.5"/><text x="${W-R}" y="${y(base)+(y(base)>H-B-20?-7:17)}" text-anchor="end" style="fill:var(--line)">starting point</text>`;
   const on=pts.map((p,i)=>({...p,i})).filter(p=>p.wpm!==null);
   s+=`<polyline fill="none" stroke="var(--line)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${on.map(p=>x(p.i)+','+y(p.wpm)).join(' ')}"/>`;
-  const end=on.at(-1);if(end)s+=`<circle cx="${x(end.i)}" cy="${y(end.wpm)}" r="4.5" fill="var(--line)"/>`;
+  const end=on.at(-1);if(end)s+=`<circle cx="${x(end.i)}" cy="${y(end.wpm)}" r="13" fill="url(#halo)"/><circle cx="${x(end.i)}" cy="${y(end.wpm)}" r="4.5" fill="var(--line)"/>`;
   if(!on.length)s+=`<text x="${(L+W)/2}" y="${(T+H-B)/2-8}" text-anchor="middle">Nothing typed yet</text>`;
   s+='<g id="cross"></g>';chart.innerHTML=s;plot={on,x,y,T,bottom:H-B,at:null};
   chart.setAttribute('aria-label',on.length?`Typing speed, ${Math.round(on[0].wpm)} at ${on[0].name} to ${Math.round(end.wpm)} words per minute at ${end.name}`:'No typing yet');
@@ -274,7 +318,7 @@ const opt=(v,t,sel)=>`<option value="${v}"${v===sel?' selected':''}>${t}</option
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const COMMON=['en','de','es','fr','zh-Hant','zh-Hans','ja','ko'];
 function draw(){
-  const s=rec.settings,l=lang(),c=code(),blocked=mac&&!now.permission;
+  dress();const s=rec.settings,l=lang(),c=code(),blocked=mac&&!now.permission;
   $('permission').hidden=!blocked||view!=='home';$('home').hidden=blocked||view!=='home';$('settings').hidden=view!=='settings';$('test').hidden=view!=='test';
   $('nav').textContent=view==='home'?'Settings':'Done';
   $('power').hidden=blocked;$('power').textContent=now.running?'Counting':'Paused';$('power').setAttribute('aria-checked',now.running);$('power').setAttribute('aria-label',now.running?'Counting, press to pause':'Paused, press to count');
@@ -295,7 +339,7 @@ function drawHome(l,s){
   $('sample').hidden=!sample;
   document.querySelectorAll('#ranges button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.r===range));
   let best=null;for(const k in l.days){const x=sum([l.days[k].total],s.minimum),v=speed(x);if(x.seconds>=60&&(!best||v>best.v))best={v,k}}
-  $('figs').innerHTML=[[span(t.seconds),'of typing counted'],[t.segments.toLocaleString('en'),s.minimum?`segments over ${s.minimum} s`:'segments'],[limitOf(code()).toFixed(2)+' s',s.learns?'pause limit, learned':'pause limit, fixed'],[best?Math.round(best.v):'–',best?'best day, '+fmtDay(best.k):'best day']].map(([a,b])=>`<div class="fig"><b>${a}</b><span>${b}</span></div>`).join('');
+  $('figs').innerHTML=[[span(t.seconds),'of typing counted'],[t.segments.toLocaleString('en'),s.minimum?`segments over ${s.minimum} s`:'segments'],[limitOf(code()).toFixed(2)+' s',s.learns?'pause limit, learned':'pause limit, fixed'],[best?Math.round(best.v):'–',best?'best day, '+fmtDay(best.k):'best day']].map(([a,b])=>`<div class="fig"><b>${a.replace(/ (\w+)$/,' <small>$1</small>')}</b><span>${b}</span></div>`).join('');
   drawChart();
 }
 function drawSettings(l,s,c){
@@ -308,6 +352,10 @@ function drawSettings(l,s,c){
   put('base',l.baseline?Math.round(l.baseline.wpm):'');
   $('baseNote').textContent=l.baseline?`${l.baseline.source==='test'?'From a test on':'Entered on'} ${fmtDay(l.baseline.date,{month:'long',day:'numeric',year:'numeric'})}.`:'Enter a speed you already know, or take a test.';
   if($('countAs')!==el)$('countAs').innerHTML=opt('auto',mac?'the keyboard’s input source':'the language chosen above',s.language)+[...new Set([...COMMON,...Object.keys(rec.languages)])].map(k=>opt(esc(k),esc(nameOf(k)),s.language)).join('');
+  $('theme').value=s.theme||'signature';$('colors').hidden=s.theme!=='custom';
+  const p=paletteNow();for(const k in PARTS){put('c-'+k,p[k]);put('h-'+k,p[k])}
+  const weak=Object.keys(PARTS).filter(k=>k!=='bg'&&contrast(p[k],p.bg)<(k==='ink'?4.5:3)).map(k=>PARTS[k].toLowerCase());
+  $('themeNote').textContent=s.theme==='custom'&&weak.length?`Hard to read on this background: ${weak.join(', ')}.`:s.theme==='auto'?'Facade by day, Signature by night.':'';
   $('mac').hidden=$('reveal').hidden=!mac;
   if(mac){for(const k of['menuBar','dock'])$(k).checked=s[k];$('login').checked=now.login;$('menuShows').value=s.menuShows}
   $('dataNote').textContent=mac?'One file on this Mac holds counts and durations. No text, no keys, no app names, and no network access.':'Counts and durations stay in this browser. What you write is never saved.';

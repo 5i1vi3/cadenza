@@ -83,7 +83,25 @@ public struct Settings: Codable, Equatable {
     public var dock = false
     /// "pace", "today" or "icon"
     public var menuShows = "pace"
+    /// "facade", "office", "signature", "auto" or "custom"
+    public var theme = "signature"
+    /// The custom theme: "bg", "ink", "num" and "line" as "#rrggbb".
+    public var colors: [String: String] = [:]
+    /// The background in use, so the window opens in the right color.
+    public var ground = "#070725"
     public init() {}
+
+    /// Settings added in a later version fall back to their defaults.
+    public init(from decoder: Decoder) throws {
+        let box = try decoder.container(keyedBy: CodingKeys.self)
+        func read<T: Decodable>(_ key: CodingKeys, _ value: inout T) throws {
+            value = try box.decodeIfPresent(T.self, forKey: key) ?? value
+        }
+        try read(.learns, &learns); try read(.limit, &limit); try read(.minimum, &minimum)
+        try read(.language, &language); try read(.menuBar, &menuBar); try read(.dock, &dock)
+        try read(.menuShows, &menuShows); try read(.theme, &theme); try read(.colors, &colors)
+        try read(.ground, &ground)
+    }
 }
 
 /// Everything Cadenza keeps. No text, no keys, no app names.

@@ -12,6 +12,16 @@ final class Panel: NSObject, NSWindowDelegate, WKNavigationDelegate {
     private let page: WKWebView
     private let home = Bundle.main.url(forResource: "index", withExtension: "html")
 
+    /// The page's background as "#rrggbb"; it also fills the title bar.
+    var ground = "" {
+        didSet {
+            guard ground != oldValue, let value = UInt32(ground.dropFirst(), radix: 16) else { return }
+            window.backgroundColor = NSColor(
+                srgbRed: CGFloat(value >> 16 & 255) / 255, green: CGFloat(value >> 8 & 255) / 255,
+                blue: CGFloat(value & 255) / 255, alpha: 1)
+        }
+    }
+
     override init() {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .nonPersistent()
@@ -30,10 +40,6 @@ final class Panel: NSObject, NSWindowDelegate, WKNavigationDelegate {
         window.titlebarAppearsTransparent = true
         window.isReleasedWhenClosed = false
         window.minSize = NSSize(width: 420, height: 480)
-        window.backgroundColor = NSColor(name: nil) { appearance in
-            appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-                ? NSColor(srgbRed: 7 / 255, green: 7 / 255, blue: 37 / 255, alpha: 1) : .white
-        }
         window.delegate = self
 
         // The page starts below the title bar; the window's color fills in behind it.
@@ -51,7 +57,7 @@ final class Panel: NSObject, NSWindowDelegate, WKNavigationDelegate {
         }
         window.center()
         window.setFrameAutosaveName("Cadenza")
-        if let home { page.loadFileURL(home, allowingReadAccessTo: home) }
+        if let home { page.loadFileURL(home, allowingReadAccessTo: home.deletingLastPathComponent()) }
     }
 
     func present() {

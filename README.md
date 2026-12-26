@@ -41,6 +41,12 @@ Enter a speed you know, or take a 30 or 60 second test. The test uses the same p
 
 The language comes from the current input source, or you can choose one. Each keeps its own history. For input methods such as Zhuyin, five keystrokes count as a word, so the figure is keystroke speed and not characters per minute.
 
+### Themes
+
+Facade (light), Office (dark) and Signature (midnight) switch from the top of the window. Settings adds Match the system, and Custom colors for the background, text, main number and graph.
+
+The numerals are designed for Perandory, which has to be [added before building](Resources/Fonts/README.md).
+
 ## What it can see
 
 Input Monitoring is a serious permission, so here is all of it. Cadenza asks for a listen-only event tap. For each key press it reads the key code once, sorts it into *text*, *delete* or *other*, and drops it. That happens in [`Keyboard.swift`](Sources/Cadenza/Keyboard.swift), in `kind(of:)`. macOS hides password fields from such taps.

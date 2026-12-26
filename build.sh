@@ -20,6 +20,9 @@ fi
 
 cp Resources/Info.plist "$app/Contents/"
 cp Resources/index.html "$app/Contents/Resources/"
+# The display font can't be redistributed: see Resources/Fonts/README.md.
+mkdir -p "$app/Contents/Resources/Fonts"
+cp Resources/Fonts/*.otf "$app/Contents/Resources/Fonts/" 2>/dev/null || echo "No Perandory in Resources/Fonts: using Didot"
 swift Tools/icon.swift build/Cadenza.iconset
 iconutil -c icns -o "$app/Contents/Resources/Cadenza.icns" build/Cadenza.iconset
 codesign --force --options runtime --sign - "$app"

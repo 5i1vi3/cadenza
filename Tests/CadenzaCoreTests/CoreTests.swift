@@ -110,6 +110,14 @@ final class CoreTests: XCTestCase {
         XCTAssertNil(total.wpm(atLeast: 10))
     }
 
+    func testOlderSettingsStillLoad() throws {
+        let old = Data(#"{"learns":false,"limit":0.7}"#.utf8)
+        let settings = try JSONDecoder().decode(Settings.self, from: old)
+        XCTAssertFalse(settings.learns)
+        XCTAssertEqual(settings.limit, 0.7)
+        XCTAssertEqual(settings.theme, "signature")
+    }
+
     func testRecordSurvivesSavingAndDropsOldSlots() throws {
         var r = Record()
         r.add(Segment(characters: 10, seconds: 2), language: "en", day: "2026-12-25", slot: 1)
