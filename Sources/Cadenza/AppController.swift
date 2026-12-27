@@ -172,7 +172,6 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         if record.settings.menuBar, statusItem == nil {
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-            item.button?.font = .monospacedDigitSystemFont(ofSize: 0, weight: .regular)
             item.button?.setAccessibilityLabel("Cadenza")
             let menu = NSMenu()
             menu.delegate = self
@@ -185,6 +184,16 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         updateMenuBar()
     }
 
+    private static let systemFont = NSFont.monospacedDigitSystemFont(ofSize: 0, weight: .regular)
+
+    /// The italic from the window. It is loaded from the app itself, not installed on the Mac.
+    private static let serifFont: NSFont = {
+        guard let url = Bundle.main.url(forResource: "NotoSerif_Condensed-Italic", withExtension: "ttf", subdirectory: "Fonts"),
+              let all = CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as? [CTFontDescriptor],
+              let descriptor = all.first else { return systemFont }
+        return CTFontCreateWithFontDescriptor(descriptor, 15.5, nil) as NSFont
+    }()
+
     private func updateMenuBar() {
         guard let button = statusItem?.button else { return }
         let speed: Double?
@@ -194,6 +203,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         default: speed = paceWPM ?? todayWPM
         }
         let title = running ? speed.map { String(Int($0.rounded())) } ?? "" : ""
+        let font = record.settings.menuFont == "system" ? Self.systemFont : Self.serifFont
+        if button.font !== font { button.font = font }
         if button.title != title { button.title = title }
         let image = title.isEmpty ? Self.glyph : nil
         if button.image !== image { button.image = image }

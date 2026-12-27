@@ -165,6 +165,7 @@ dd p{font-size:14px;color:var(--soft);margin-top:4px;max-width:36em}
     <div id="mac"><dt>On your Mac</dt><dd>
       <label><input type="checkbox" id="menuBar"> Show in the menu bar</label>
       <div class="row">Menu bar shows <select id="menuShows" aria-label="Menu bar shows"><option value="pace">current pace</option><option value="today">today’s average</option><option value="icon">only the icon</option></select></div>
+      <div class="row">Its number is set in <select id="menuFont" aria-label="Menu bar font"><option value="serif">Noto Serif italic</option><option value="system">San Francisco</option></select></div>
       <label><input type="checkbox" id="dock"> Show in the Dock</label>
       <label><input type="checkbox" id="login"> Open at login</label>
       <p>With both hidden, Cadenza keeps counting. Open it again from Applications to see this window.</p></dd></div>
@@ -195,7 +196,7 @@ dd p{font-size:14px;color:var(--soft);margin-top:4px;max-width:36em}
 const EDGES=[0,1,2,3,5,10,20,30], START=.5;
 const tally=()=>({characters:0,seconds:0,segments:0}), bands=()=>EDGES.map(tally);
 const blankLanguage=()=>({baseline:null,rhythm:Array(64).fill(0),days:{}});
-const blank=()=>({version:1,settings:{learns:true,limit:START,minimum:0,language:'auto',menuBar:true,dock:false,menuShows:'pace',theme:'signature',colors:{},ground:'#070725'},languages:{}});
+const blank=()=>({version:1,settings:{learns:true,limit:START,minimum:0,language:'auto',menuBar:true,dock:false,menuShows:'pace',menuFont:'serif',theme:'signature',colors:{},ground:'#070725'},languages:{}});
 const sum=(list,min)=>{const o=tally();for(const b of list)b?.forEach((t,i)=>{if(EDGES[i]>=min)for(const k in o)o[k]+=t[k]});return o};
 const speed=t=>t.seconds>0?t.characters/5/(t.seconds/60):null;
 
@@ -384,7 +385,7 @@ function drawSettings(l,s,c){
   const weak=Object.keys(PARTS).filter(k=>k!=='bg'&&contrast(p[k],p.bg)<(k==='ink'?4.5:3)).map(k=>PARTS[k].toLowerCase());
   $('themeNote').textContent=s.theme==='custom'&&weak.length?`Hard to read on this background: ${weak.join(', ')}.`:s.theme==='auto'?'Facade by day, Signature by night.':'';
   $('mac').hidden=$('reveal').hidden=!mac;
-  if(mac){for(const k of['menuBar','dock'])$(k).checked=s[k];$('login').checked=now.login;$('menuShows').value=s.menuShows}
+  if(mac){for(const k of['menuBar','dock'])$(k).checked=s[k];$('login').checked=now.login;$('menuShows').value=s.menuShows;$('menuFont').value=s.menuFont||'serif'}
   $('dataNote').textContent=mac?'One file on this Mac holds counts and durations. No text, no keys, no app names. Cadenza never uses the network.':'Counts and durations stay in this browser. What you write is never saved.';
 }
 new ResizeObserver(()=>{if(view==='home')drawChart()}).observe(chart);
@@ -401,7 +402,7 @@ $('minimum').onchange=e=>set('minimum',+e.target.value);
 $('base').onchange=e=>setBase(Math.min(300,+e.target.value||0),'entered');
 $('countAs').onchange=e=>{shown=null;if(!mac&&e.target.value!=='auto')now.language=e.target.value;set('language',e.target.value)};
 for(const k of['menuBar','dock'])$(k).onchange=e=>set(k,e.target.checked);
-$('menuShows').onchange=e=>set('menuShows',e.target.value);
+$('menuShows').onchange=e=>set('menuShows',e.target.value);$('menuFont').onchange=e=>set('menuFont',e.target.value);
 $('login').onchange=e=>tell({do:'login',on:e.target.checked});
 $('reveal').onclick=()=>tell({do:'reveal'});$('allow').onclick=()=>tell({do:'permission'});$('relaunch').onclick=()=>tell({do:'relaunch'});
 let armed=false;function disarm(){armed=false;$('erase').textContent='Erase everything';$('erase').classList.remove('danger')}
