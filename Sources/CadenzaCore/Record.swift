@@ -83,6 +83,8 @@ public struct Settings: Codable, Equatable {
     public var dock = false
     /// "pace", "today" or "icon"
     public var menuShows = "pace"
+    /// "serif" for the window's italic numerals, or "system"
+    public var menuFont = "serif"
     /// "facade", "office", "signature", "auto" or "custom"
     public var theme = "signature"
     /// The custom theme: "bg", "ink", "num" and "line" as "#rrggbb".
@@ -99,7 +101,7 @@ public struct Settings: Codable, Equatable {
         }
         try read(.learns, &learns); try read(.limit, &limit); try read(.minimum, &minimum)
         try read(.language, &language); try read(.menuBar, &menuBar); try read(.dock, &dock)
-        try read(.menuShows, &menuShows); try read(.theme, &theme); try read(.colors, &colors)
+        try read(.menuShows, &menuShows); try read(.menuFont, &menuFont); try read(.theme, &theme); try read(.colors, &colors)
         try read(.ground, &ground)
     }
 }
