@@ -33,13 +33,19 @@ A
 sleep 3
 open /Applications/Cadenza.app
 sleep 3
+osascript -e 'tell application "System Events" to keystroke "t" using command down'; sleep 2
+osascript <<'A'
+tell application "System Events"
+  repeat with letter in characters of "The orchestra stops, and for a minuet the soloist is alone. There is no conductor to follow and nobody to hide behind. She plays what her hands have practised for years, a little faster than she planned, and the hall leans forward to listen. "
+    keystroke letter
+    delay 0.09
+  end repeat
+end tell
+A
+sleep 12
+screencapture -x build/first.png || true
 screencapture -x build/window.png || true
-osascript -e 'tell application "System Events" to click at {795, 61}'; sleep 1
-osascript -e 'tell application "System Events" to click at {583, 61}'; sleep 2
 screencapture -x build/first.png
-osascript -e 'tell application "System Events" to click at {873, 61}'; sleep 2
-osascript -e 'tell application "System Events" to click at {419, 427}'; sleep 1
-osascript -e 'tell application "System Events" to keystroke "The orch"'; sleep 1
 screencapture -x build/window.png
 osascript -e 'tell application "System Events" to keystroke "w" using command down'
 sleep 3
