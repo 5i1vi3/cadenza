@@ -20,6 +20,8 @@ The app is not notarized by Apple, so a copy you download instead of building ne
 
 ## How speed is measured
 
+The daily figure is **raw** speed. Cadenza hears that a key went down but not whether it was the right one, so typos you leave in count as typing. The share of presses that were delete is shown beside it, as a hint of how much you corrected. Accuracy needs a known text, which is what the typing test is for.
+
 1. Typing is split into **segments**. A pause longer than the limit ends one. The pause itself is never counted.
 2. Speed is all the characters in the segments, divided by five, over all their minutes. Long segments weigh more than short ones.
 3. A deleted character is subtracted and its time stays in. Shortcuts, arrow keys, tab and held keys end the segment.
@@ -32,6 +34,10 @@ It starts at 0.5 seconds, the threshold [Chukharev-Hudilainen (2014)](https://do
 Then it learns, separately for each language. Cadenza keeps a histogram of the gaps between your keys and sets the limit two standard deviations above your median gap, on a log scale. The deviation is taken from the short side, because thinking pauses only stretch the long side. The starting value counts as 1,000 gaps, so the limit moves gradually, and it stays between 0.25 and 1.2 seconds. This rule is a design choice of this project, not a published method.
 
 You can fix the limit yourself in Settings, or count only segments longer than 1 to 30 seconds. The segment setting applies to your past as well.
+
+### Typing test
+
+15, 30 or 60 seconds, from the toolbar, the menu bar menu or ⌘T. It reports wpm, accuracy, raw wpm, characters, consistency and a second-by-second graph. The definitions follow [Monkeytype's](https://monkeytype.com/about): wpm counts only correctly typed words, raw wpm counts all of them, and accuracy is the share of presses that were right, including ones you fixed. Chinese has no spaces between words, so there wpm is raw speed times the share of characters that were right.
 
 ### Starting point
 

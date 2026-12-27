@@ -5,13 +5,27 @@ public struct Tally: Codable, Equatable {
     public var characters = 0
     public var seconds = 0.0
     public var segments = 0
+    public var keys = 0
+    public var deletions = 0
 
     public init() {}
+
+    /// Records from before 1.1 have no key counts.
+    public init(from decoder: Decoder) throws {
+        let box = try decoder.container(keyedBy: CodingKeys.self)
+        characters = try box.decode(Int.self, forKey: .characters)
+        seconds = try box.decode(Double.self, forKey: .seconds)
+        segments = try box.decode(Int.self, forKey: .segments)
+        keys = try box.decodeIfPresent(Int.self, forKey: .keys) ?? 0
+        deletions = try box.decodeIfPresent(Int.self, forKey: .deletions) ?? 0
+    }
 
     mutating func add(_ s: Segment) {
         characters += s.characters
         seconds = ((seconds + s.seconds) * 1000).rounded() / 1000
         segments += 1
+        keys += s.keys
+        deletions += s.deletions
     }
 }
 
