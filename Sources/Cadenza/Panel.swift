@@ -33,7 +33,7 @@ final class Panel: NSObject, NSWindowDelegate, WKNavigationDelegate, NSToolbarDe
         window.titlebarAppearsTransparent = true
         window.titlebarSeparatorStyle = .none
         window.isReleasedWhenClosed = false
-        window.minSize = NSSize(width: 640, height: 480)
+        window.minSize = NSSize(width: 680, height: 480)
         window.delegate = self
         window.contentView = page
 
@@ -106,6 +106,7 @@ final class Panel: NSObject, NSWindowDelegate, WKNavigationDelegate, NSToolbarDe
     }()
 
     private lazy var runItem = button(.run, "pause", "Pause counting", #selector(toggle))
+    private lazy var testItem = button(.test, "timer", "Typing test", #selector(startTest))
     private lazy var settingsItem = button(.settings, "gearshape", "Settings", #selector(toggleSettings))
 
     private func button(_ id: NSToolbarItem.Identifier, _ symbol: String, _ label: String, _ action: Selector) -> NSToolbarItem {
@@ -147,7 +148,7 @@ final class Panel: NSObject, NSWindowDelegate, WKNavigationDelegate, NSToolbarDe
     }
 
     func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
-        [.flexibleSpace, .range, .flexibleSpace, .look, .run, .settings]
+        [.flexibleSpace, .range, .flexibleSpace, .look, .test, .run, .settings]
     }
 
     func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
@@ -161,6 +162,7 @@ final class Panel: NSObject, NSWindowDelegate, WKNavigationDelegate, NSToolbarDe
         case .look: return lookItem
         case .run: return runItem
         case .settings: return settingsItem
+        case .test: return testItem
         default: return nil
         }
     }
@@ -176,6 +178,19 @@ final class Panel: NSObject, NSWindowDelegate, WKNavigationDelegate, NSToolbarDe
     }
 
     @objc private func toggle() { onToggle?() }
+    private var isReady = false
+    private var wantsTest = false
+
+    /// Opens the test, or notes that it was asked for while the page is still loading.
+    @objc func startTest() {
+        if isReady { call("cadenza.test()", with: true) } else { wantsTest = true }
+    }
+
+    func pageIsReady() {
+        isReady = true
+        if wantsTest { wantsTest = false; startTest() }
+    }
+
     @objc private func toggleSettings() { call("cadenza.settings()", with: true) }
 
     private func setRunning(_ on: Bool) {
@@ -212,6 +227,7 @@ private extension NSToolbarItem.Identifier {
     static let range = Self("range")
     static let look = Self("look")
     static let run = Self("run")
+    static let test = Self("test")
     static let settings = Self("settings")
 }
 

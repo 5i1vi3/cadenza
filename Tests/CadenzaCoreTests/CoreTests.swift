@@ -47,6 +47,8 @@ final class CoreTests: XCTestCase {
         let s = e.close()!
         XCTAssertEqual(s.characters, 9)
         XCTAssertEqual(s.seconds, 1.1, accuracy: 1e-9)
+        XCTAssertEqual(s.keys, 11)
+        XCTAssertEqual(s.deletions, 1)
     }
 
     func testShortcutEndsSegmentAndSingleKeysAreNothing() {
@@ -116,6 +118,13 @@ final class CoreTests: XCTestCase {
         XCTAssertFalse(settings.learns)
         XCTAssertEqual(settings.limit, 0.7)
         XCTAssertEqual(settings.theme, "signature")
+    }
+
+    func testOlderTalliesStillLoad() throws {
+        let old = Data(#"{"characters":9,"seconds":2,"segments":1}"#.utf8)
+        let tally = try JSONDecoder().decode(Tally.self, from: old)
+        XCTAssertEqual(tally.characters, 9)
+        XCTAssertEqual(tally.keys, 0)
     }
 
     func testRecordSurvivesSavingAndDropsOldSlots() throws {

@@ -26,7 +26,7 @@ h1,h2,p,dl,dd{margin:0;font-weight:400}
 button,select,input,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;min-height:44px;cursor:pointer;text-underline-offset:5px;text-decoration-thickness:1px}
 /* the browser's stand-in for Liquid Glass: a clear lens with a lit rim */
-.glass,.ranges button[aria-pressed=true],#looks button[aria-pressed=true],#nav:hover,#power:hover,.ranges button:hover{background:linear-gradient(160deg,color-mix(in srgb,var(--ink) 15%,transparent),color-mix(in srgb,var(--ink) 5%,transparent) 55%,color-mix(in srgb,var(--ink) 11%,transparent));-webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--lit) 42%,transparent),inset 0 0 0 .5px color-mix(in srgb,var(--lit) 26%,transparent),inset 0 -6px 10px -8px color-mix(in srgb,var(--lit) 30%,transparent),0 2px 10px color-mix(in srgb,#000 14%,transparent);text-decoration:none}
+.glass,.ranges button[aria-pressed=true],#looks button[aria-pressed=true],#nav:hover,#power:hover,#testNav:hover,.ranges button:hover{background:linear-gradient(160deg,color-mix(in srgb,var(--ink) 15%,transparent),color-mix(in srgb,var(--ink) 5%,transparent) 55%,color-mix(in srgb,var(--ink) 11%,transparent));-webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--lit) 42%,transparent),inset 0 0 0 .5px color-mix(in srgb,var(--lit) 26%,transparent),inset 0 -6px 10px -8px color-mix(in srgb,var(--lit) 30%,transparent),0 2px 10px color-mix(in srgb,#000 14%,transparent);text-decoration:none}
 /* actions: a resting pane of glass, one tinted when it is the thing to do next */
 .act{--tint:var(--ink);display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 20px;font-size:15px;font-weight:500;line-height:1;white-space:nowrap;user-select:none;-webkit-user-select:none;background:linear-gradient(170deg,color-mix(in srgb,var(--tint) 13%,transparent),color-mix(in srgb,var(--tint) 6%,transparent));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tint) 17%,transparent),inset 0 1px 0 color-mix(in srgb,var(--lit) 34%,transparent),0 1px 2px rgba(0,0,0,.12)}
 .act:hover{background:linear-gradient(170deg,color-mix(in srgb,var(--tint) 21%,transparent),color-mix(in srgb,var(--tint) 12%,transparent))}
@@ -34,10 +34,10 @@ button{background:none;border:0;padding:0;min-height:44px;cursor:pointer;text-un
 .act.main:hover{background:color-mix(in srgb,var(--num) 90%,var(--ink))}
 .act.small{min-height:34px;padding:0 16px;font-size:14px}
 .act.danger{--tint:var(--bad);color:var(--bad)}
-.act:focus-visible,#nav:focus-visible,#power:focus-visible,.ranges button:focus-visible,#looks button:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.act:focus-visible,#nav:focus-visible,#power:focus-visible,#testNav:focus-visible,.ranges button:focus-visible,#looks button:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
 .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.act,#nav,#power,.ranges button,#looks button{border-radius:99px;transition:background .2s,box-shadow .2s,transform .35s cubic-bezier(.3,1.6,.5,1)}
-.act:active,#nav:active,#power:active,.ranges button:active,#looks button:active{transform:scale(.95)}
+.act,#nav,#power,#testNav,.ranges button,#looks button{border-radius:99px;transition:background .2s,box-shadow .2s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.act:active,#nav:active,#testNav:active,#power:active,.ranges button:active,#looks button:active{transform:scale(.95)}
 select,input[type=number]{background:none;border:0;border-bottom:1px solid var(--soft);border-radius:0;height:36px;padding:0 2px}
 select{field-sizing:content;max-width:100%;text-overflow:ellipsis;appearance:none;-webkit-appearance:none;padding-right:18px;cursor:pointer;background:linear-gradient(45deg,transparent 50%,var(--soft) 50%) calc(100% - 7px) 15px/5px 5px no-repeat,linear-gradient(-45deg,transparent 50%,var(--soft) 50%) calc(100% - 2px) 15px/5px 5px no-repeat}
 option{background:var(--bg);color:var(--ink)}
@@ -58,7 +58,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink);width:16px;height
 <main>
 
 <style>
-header{display:flex;align-items:center;gap:10px}#nav,#power{padding:0 14px;min-height:36px}#nav{margin-right:-14px}#language{margin-right:8px}
+header{display:flex;align-items:center;gap:10px}#nav,#power,#testNav{padding:0 14px;min-height:36px}#nav{margin-right:-14px}#language{margin-right:8px}
 header h1{font-size:16px;font-weight:600;flex:1}
 #looks{display:flex}
 #looks button{width:36px;height:36px;min-height:0;display:grid;place-items:center}
@@ -70,6 +70,7 @@ header h1{font-size:16px;font-weight:600;flex:1}
   <select id="language" aria-label="Language"></select>
   <div id="looks" role="group" aria-label="Theme"><button data-look="facade" aria-label="Facade, light" title="Facade" style="--a:#efe7da;--b:#8a5a2b"></button><button data-look="office" aria-label="Office, dark" title="Office" style="--a:#2b2e33;--b:#c9d3dc"></button><button data-look="signature" aria-label="Signature, midnight" title="Signature" style="--a:#070725;--b:#bee9e9"></button></div>
   <button id="power" role="switch"></button>
+  <button id="testNav">Test</button>
   <button id="nav">Settings</button>
 </header>
 
@@ -96,8 +97,8 @@ header h1{font-size:16px;font-weight:600;flex:1}
 .ranges{display:flex;gap:4px;align-items:center;margin-top:6px}.ranges button{padding:0 15px;min-height:34px}.ranges button:first-child{margin-left:-15px}.ranges button[aria-pressed=true]:first-child{margin-left:0}
 .ranges button{color:var(--soft)}.ranges button[aria-pressed=true]{color:var(--ink)}
 #read{flex:1;text-align:right;font-variant-numeric:tabular-nums}
-.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px;border-top:1px solid var(--ink);margin-top:20px;padding-top:12px}
-.fig b{display:block;font-size:clamp(26px,4.2vw,34px);line-height:1.2;font-weight:300;font-style:normal;white-space:nowrap}
+.figs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 22px;border-top:1px solid var(--ink);margin-top:20px;padding-top:12px}
+.fig b{display:block;font-size:clamp(24px,3.7vw,32px);line-height:1.2;font-weight:300;font-style:normal;white-space:nowrap}
 .fig small{font:15px "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:0}
 .fig span{color:var(--soft);font-size:14px;display:block;line-height:1.35}
 #web{margin-top:36px}
@@ -111,7 +112,7 @@ header h1{font-size:16px;font-weight:600;flex:1}
 .lens textarea{display:block;width:100%;background:none;border:0;border-radius:inherit;padding:16px 22px;resize:none;outline:0;caret-color:var(--glow);font-size:20px;line-height:1.45}
 #web p{margin-top:10px;font-size:14px;color:var(--soft)}#web a{color:var(--ink);text-underline-offset:4px}
 textarea::placeholder{color:var(--soft);opacity:1}
-@media(max-width:560px){header{gap:0 4px;flex-wrap:wrap}header h1{flex:1 0 34%}#looks{order:4;margin-left:-10px}#language{order:5;margin:0 0 0 auto}.lead{grid-template-columns:1fr;gap:16px}.figs{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}.ranges{flex-wrap:wrap}#read{flex-basis:100%;text-align:left;order:3;min-height:24px}}
+@media(max-width:560px){header{gap:0 4px;flex-wrap:wrap}header h1{flex:1 0 20%}header #nav,header #power,header #testNav{padding:0 9px}#nav{margin-right:-9px}#looks{order:4;margin-left:-10px}#language{order:5;margin:0 0 0 auto}.lead{grid-template-columns:1fr;gap:16px}  .figs{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}.ranges{flex-wrap:wrap}#read{flex-basis:100%;text-align:left;order:3;min-height:24px}}
 </style>
 <section id="home">
   <div class="lead">
@@ -140,11 +141,14 @@ dd .acts{margin:8px 0 10px}
 #colors input[type=text]{width:84px;background:none;border:0;border-bottom:1px solid var(--soft);border-radius:0;height:36px;padding:0 2px;font-variant-numeric:tabular-nums}
 #colors input[type=color]{appearance:none;-webkit-appearance:none;flex:none;width:24px;height:24px;padding:0;border:1px solid var(--soft);border-radius:50%;background:none;cursor:pointer;overflow:hidden}
 #colors input[type=color]::-webkit-color-swatch-wrapper{padding:0}#colors input[type=color]::-webkit-color-swatch{border:0}
+dd p.plain{font-size:16px;color:var(--ink);margin-top:6px}.link{min-height:0;text-decoration:underline;text-underline-offset:4px}
 dd p{font-size:14px;color:var(--soft);margin-top:4px;max-width:36em}
 @media(max-width:560px){#settings dl>div{grid-template-columns:1fr}}
 </style>
 <section id="settings" hidden>
   <dl>
+    <div><dt>What it counts</dt><dd>
+      <p class="plain">Raw speed. Cadenza hears that a key went down, not whether it was the right one, so typos you leave in count too. For accuracy, <button class="link" id="toTest">take a typing test</button>.</p></dd></div>
     <div><dt>Pauses</dt><dd>
       <label><input type="radio" name="limit" id="learns"> <span id="learned"></span></label>
       <label><input type="radio" name="limit" id="fixed"> Fixed at <input type="number" id="limit" min="0.1" max="3" step="0.05" aria-label="Pause limit in seconds"> seconds</label>
@@ -153,7 +157,7 @@ dd p{font-size:14px;color:var(--soft);margin-top:4px;max-width:36em}
       <div class="row">Count <select id="minimum" aria-label="Which segments count"></select></div>
       <p>Applies to your whole history, so you can switch back and forth.</p></dd></div>
     <div><dt id="startLabel">Starting point</dt><dd>
-      <div class="row"><input type="number" id="base" min="1" max="300" step="1" aria-label="Starting speed in words per minute"> words per minute</div>
+      <div class="row"><input type="number" id="base" min="1" max="300" step="1" aria-label="Starting speed in raw words per minute"> raw words per minute</div>
       <div class="acts"><button class="act small" data-test="30">30-second test</button><button class="act small" data-test="60">60-second test</button></div>
       <p id="baseNote"></p></dd></div>
     <div><dt>Theme</dt><dd>
@@ -178,14 +182,32 @@ dd p{font-size:14px;color:var(--soft);margin-top:4px;max-width:36em}
 <style>
 #passage{font-size:clamp(20px,3vw,25px);line-height:1.6;height:8em;overflow:hidden;color:var(--soft);margin-bottom:20px}
 #passage .ok{color:var(--ink)}#passage .no{color:var(--bad);text-decoration:underline}
+#lengths{margin:0 0 22px}
 #clock{font-size:clamp(60px,11vw,96px);margin-bottom:16px}
+.sheet{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,44px);align-items:center}
+.heads b{display:block;font-size:clamp(64px,11vw,100px);line-height:.95}.heads span{color:var(--num);font-size:16px}.heads div+div{margin-top:18px}
+#tChart{display:block;width:100%;height:clamp(200px,32vw,260px);overflow:visible;touch-action:pan-y}
+#tChart text{font-size:13px;fill:var(--soft);font-variant-numeric:tabular-nums}
+#tRead{min-height:24px;text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+#result{margin-top:18px;color:var(--soft);max-width:44em}
+@media(max-width:560px){.sheet{grid-template-columns:1fr}.heads{display:flex;gap:36px}.heads div+div{margin:0}}
 #test .acts{margin-top:20px}
 </style>
 <section id="test" hidden>
-  <div class="big" id="clock"></div>
-  <p id="passage"></p>
-  <div class="lens"><textarea id="entry" rows="2" aria-label="Type the passage here" placeholder="The clock starts with your first key." spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea></div>
-  <p id="result" role="status"></p>
+  <div id="trial">
+    <div class="ranges" id="lengths" role="group" aria-label="Test length"><button data-test="15">15 s</button><button data-test="30">30 s</button><button data-test="60">60 s</button></div>
+    <div class="big" id="clock"></div>
+    <p id="passage"></p>
+    <div class="lens"><textarea id="entry" rows="2" aria-label="Type the passage here" placeholder="The clock starts with your first key." spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea></div>
+  </div>
+  <div id="score" hidden>
+    <div class="sheet">
+      <div class="heads"><div><b class="big" id="tWpm"></b><span>wpm</span></div><div><b class="big" id="tAcc"></b><span>accuracy</span></div></div>
+      <div><svg id="tChart" role="img" tabindex="0"></svg><p id="tRead" class="soft" aria-live="polite"></p></div>
+    </div>
+    <div class="figs" id="tFigs"></div>
+    <p id="result" role="status"></p>
+  </div>
   <div class="acts"><button class="act main" id="keep" hidden>Use as starting point</button><button class="act" id="again" hidden>Try again</button><button class="act" id="leave">Cancel</button></div>
 </section>
 </main>
@@ -194,10 +216,10 @@ dd p{font-size:14px;color:var(--soft);margin-top:4px;max-width:36em}
 {
 /* ---------- shared rules: a mirror of Sources/CadenzaCore ---------- */
 const EDGES=[0,1,2,3,5,10,20,30], START=.5;
-const tally=()=>({characters:0,seconds:0,segments:0}), bands=()=>EDGES.map(tally);
+const tally=()=>({characters:0,seconds:0,segments:0,keys:0,deletions:0}), bands=()=>EDGES.map(tally);
 const blankLanguage=()=>({baseline:null,rhythm:Array(64).fill(0),days:{}});
 const blank=()=>({version:1,settings:{learns:true,limit:START,minimum:0,language:'auto',menuBar:true,dock:false,menuShows:'pace',menuFont:'serif',theme:'signature',colors:{},ground:'#070725'},languages:{}});
-const sum=(list,min)=>{const o=tally();for(const b of list)b?.forEach((t,i)=>{if(EDGES[i]>=min)for(const k in o)o[k]+=t[k]});return o};
+const sum=(list,min)=>{const o=tally();for(const b of list)b?.forEach((t,i)=>{if(EDGES[i]>=min)for(const k in o)o[k]+=t[k]||0});return o};
 const speed=t=>t.seconds>0?t.characters/5/(t.seconds/60):null;
 
 function learn(h,gap){
@@ -212,7 +234,7 @@ function learnedLimit(h){
   return Math.min(1.2,Math.max(.25,Math.exp((Math.log(START)*1000+own*n)/(1000+n))));
 }
 class Engine{
-  constructor(limit){this.limit=limit;this.last=null;this.chars=0;this.secs=0;this.text=false}
+  constructor(limit){this.limit=limit;this.last=null;this.chars=0;this.secs=0;this.keys=0;this.dels=0;this.text=false}
   press(kind,t){
     if(kind==='boundary')return{ended:this.close()};
     let ended=null,gap=null;
@@ -220,11 +242,11 @@ class Engine{
       const p=t-this.last;if(kind==='text'&&this.text)gap=p;
       if(p>=0&&p<=this.limit){this.secs+=p;this.chars+=kind==='text'?1:-1}else ended=this.close();
     }
-    this.last=t;this.text=kind==='text';return{ended,gap};
+    kind==='text'?this.keys++:this.dels++;this.last=t;this.text=kind==='text';return{ended,gap};
   }
   settle(t){return this.last!==null&&t-this.last>this.limit&&this.secs>0?this.finish():null}
   close(){this.last=null;this.text=false;return this.finish()}
-  finish(){const s={characters:Math.max(0,this.chars),seconds:this.secs};this.chars=this.secs=0;return s.seconds>0&&speed(s)<=300?s:null}
+  finish(){const s={characters:Math.max(0,this.chars),seconds:this.secs,keys:this.keys,deletions:this.dels};this.chars=this.secs=this.keys=this.dels=0;return s.seconds>0&&speed(s)<=300?s:null}
 }
 /* sorts a browser key event the way the Mac app sorts a key code */
 function kindOf(e){
@@ -249,7 +271,7 @@ let rec=blank(), now={language:'en',running:true,permission:true,login:false}, s
 
 function sampleRecord(){
   const r=blank(),l=r.languages.en=blankLanguage();let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
-  const put=(b,w,secs)=>{[.12,.13,.15,.25,.2,.1,.05].forEach((p,i)=>{const t=b[i+1];t.seconds+=secs*p;t.characters+=Math.round(w*(.93+.02*i)*5/60*secs*p);t.segments+=Math.ceil(secs*p/(EDGES[i+1]*1.4))})};
+  const put=(b,w,secs)=>{[.12,.13,.15,.25,.2,.1,.05].forEach((p,i)=>{const t=b[i+1];t.seconds+=secs*p;t.characters+=Math.round(w*(.93+.02*i)*5/60*secs*p);t.segments+=Math.ceil(secs*p/(EDGES[i+1]*1.4));t.deletions+=Math.round(w*5/60*secs*p*.06);t.keys+=Math.round(w*5/60*secs*p*1.06)})};
   for(let i=364;i>0;i--){if(rnd()<.12)continue;const b=bands();put(b,57+17*(1-Math.exp(-(364-i)/170))+(rnd()-.5)*7,900+rnd()*2400);l.days[dayKey(daysAgo(i))]={total:b,slots:{}}}
   const t=l.days[dayKey()]={total:bands(),slots:{}},end=Math.max(6,slotNow());
   for(let i=Math.max(0,end-13);i<=end;i++){if(rnd()<.2&&i<end)continue;const b=t.slots[i]=bands();put(b,72+(rnd()-.5)*12,120+rnd()*260);b.forEach((x,j)=>{for(const k in x)t.total[j][k]+=x[k]})}
@@ -359,7 +381,7 @@ function drawHome(l,s){
   const keys=range==='today'?[dayKey()]:Object.keys(l.days).filter(k=>k>=dayKey(daysAgo(range==='month'?29:363)));
   const t=sum(keys.map(k=>l.days[k]?.total),s.minimum),w=t.seconds>=ENOUGH?speed(t):null,when={today:'today',month:'over 30 days',year:'over a year'}[range];
   $('wpm').textContent=w===null?'–':Math.round(w);
-  $('unit').textContent='words per minute '+when;
+  $('unit').textContent='raw words per minute '+when;
   const d=$('delta'),b=l.baseline;d.textContent='';
   if(!b){const a=document.createElement('button');a.className='act small';a.style.marginTop='6px';a.textContent='Set a starting point';a.onclick=()=>go('settings');d.append(a)}
   else if(w===null)d.textContent=`Starting from ${Math.round(b.wpm)}`;
@@ -367,7 +389,7 @@ function drawHome(l,s){
   $('sample').hidden=!sample;
   document.querySelectorAll('#ranges button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.r===range));
   let best=null;for(const k in l.days){const x=sum([l.days[k].total],s.minimum),v=speed(x);if(x.seconds>=60&&(!best||v>best.v))best={v,k}}
-  $('figs').innerHTML=[[span(t.seconds),'of typing counted'],[t.segments.toLocaleString('en'),(t.segments===1?'segment':'segments')+(s.minimum?` over ${s.minimum} s`:'')],[limitOf(code()).toFixed(2)+' s',s.learns?'pause limit, learned':'pause limit, fixed'],[best?Math.round(best.v):'–',best?'best day, '+fmtDay(best.k):'best day']].map(([a,b])=>`<div class="fig"><b>${String(a).replace(/ (\w+)$/,' <small>$1</small>')}</b><span>${b}</span></div>`).join('');
+  $('figs').innerHTML=[[span(t.seconds),'of typing counted'],[t.segments.toLocaleString('en'),(t.segments===1?'segment':'segments')+(s.minimum?` over ${s.minimum} s`:'')],[limitOf(code()).toFixed(2)+' s',s.learns?'pause limit, learned':'pause limit, fixed'],[t.keys?Math.round(t.deletions/(t.keys+t.deletions)*100)+'%':'–','of presses were delete'],[best?Math.round(best.v):'–',best?'best day, '+fmtDay(best.k):'best day']].map(figure).join('');
   drawChart();
 }
 function drawSettings(l,s,c){
@@ -392,7 +414,7 @@ new ResizeObserver(()=>{if(view==='home')drawChart()}).observe(chart);
 
 /* ---------- controls ---------- */
 function go(v){view=v;if(v!=='test')stopTest();disarm();draw();scrollTo(0,0)}
-$('nav').onclick=()=>go(view==='home'?'settings':view==='test'?'settings':'home');
+$('nav').onclick=()=>go(view==='home'?'settings':'home');
 $('power').onclick=()=>{now.running=!now.running;if(mac)tell({do:'running',on:now.running});else flush(live.close());draw()};
 $('language').onchange=e=>{shown=e.target.value;if(!mac){now.language=shown;if(rec.settings.language!=='auto')rec.settings.language=shown;flush(live.close());save()}e.target.blur();draw()};
 $('ranges').onclick=e=>{if(e.target.dataset.r){range=e.target.dataset.r;$('read').textContent='';draw()}};
@@ -403,7 +425,7 @@ $('base').onchange=e=>setBase(Math.min(300,+e.target.value||0),'entered');
 $('countAs').onchange=e=>{shown=null;if(!mac&&e.target.value!=='auto')now.language=e.target.value;set('language',e.target.value)};
 for(const k of['menuBar','dock'])$(k).onchange=e=>set(k,e.target.checked);
 $('menuShows').onchange=e=>set('menuShows',e.target.value);$('menuFont').onchange=e=>set('menuFont',e.target.value);
-$('login').onchange=e=>tell({do:'login',on:e.target.checked});
+$('toTest').onclick=()=>openTest();$('login').onchange=e=>tell({do:'login',on:e.target.checked});
 $('reveal').onclick=()=>tell({do:'reveal'});$('allow').onclick=()=>tell({do:'permission'});$('relaunch').onclick=()=>tell({do:'relaunch'});
 let armed=false;function disarm(){armed=false;$('erase').textContent='Erase everything';$('erase').classList.remove('danger')}
 $('erase').onclick=()=>{if(!armed){armed=true;$('erase').textContent='Erase for good? Press again';$('erase').classList.add('danger');return}disarm();sample=false;const s=rec.settings;rec=blank();rec.settings=s;if(mac)tell({do:'erase'});save();draw()};
@@ -416,7 +438,8 @@ function tellToolbar(){if(!mac)return;const v={do:'view',view,range,look:rec.set
 Object.assign(window.cadenza,{
   range(r){range=r;$('read').textContent='';view==='home'?draw():go('home')},
   look:setTheme,
-  settings(){$('nav').click()}
+  settings(){$('nav').click()},
+  test(){openTest()}
 });
 if(mac){root.classList.add('mac');$('ranges').prepend($('language'))}
 
@@ -427,7 +450,7 @@ function flush(seg){
   const l=rec.languages[code()]??=blankLanguage(),k=dayKey();
   if(!l.days[k]){for(const d in l.days)l.days[d].slots={};l.days[k]={total:bands(),slots:{}}}
   const at=Math.max(0,EDGES.findLastIndex(e=>seg.seconds>=e));
-  for(const b of[l.days[k].total,l.days[k].slots[slotNow()]??=bands()]){b[at].characters+=seg.characters;b[at].seconds+=seg.seconds;b[at].segments++}
+  for(const b of[l.days[k].total,l.days[k].slots[slotNow()]??=bands()]){b[at].characters+=seg.characters;b[at].seconds+=seg.seconds;b[at].segments++;b[at].keys=(b[at].keys||0)+seg.keys;b[at].deletions=(b[at].deletions||0)+seg.deletions}
   save();if(view==='home')draw();
 }
 if(!mac){
@@ -449,43 +472,121 @@ de:"Das Orchester verstummt, und eine Minute lang ist die Solistin allein. Kein 
 es:"La orquesta calla y durante un minuto la solista se queda sola. No hay director que marque el compás ni nadie que la acompañe. Toca lo que sus manos llevan años practicando, un poco más rápido de lo previsto, y la sala se inclina para escuchar. Una buena cadencia parece inventada en el momento. Nunca lo es. Cada pasaje fue lento, luego parejo, luego veloz, y solo entonces empezó a sonar a libertad. Con la última nota, los demás levantan el arco y vuelven a entrar como si nada. ",
 fr:"L’orchestre se tait et, pendant une minute, la soliste reste seule. Aucun chef ne bat la mesure, personne ne joue avec elle. Elle joue ce que ses mains répètent depuis des années, un peu plus vite que prévu, et la salle se penche pour écouter. Une bonne cadence semble inventée sur le moment. Elle ne l’est jamais. Chaque trait a été lent, puis régulier, puis rapide, et alors seulement il a sonné comme la liberté. Après la dernière note, les autres lèvent leur archet et reprennent. ",
 "zh-Hant":"樂團靜了下來，接下來的一分鐘，舞台上只剩獨奏者一個人。沒有指揮替她數拍子，也沒有人能讓她躲在身後。她彈的是雙手練了好多年的段落，比原先計畫的稍快一些，全場的聽眾都不自覺地往前傾。好的華彩樂段聽起來像是當場即興，其實從來不是。每一串音都曾經很慢，後來平均，再後來才快，最後才聽得出自由。最後一個音落下，其他人舉起琴弓，若無其事地接了回來。"};
-const chars=s=>[...s];let trial=null;
+const chars=s=>[...s];let trial=null,length=30;
+/* curly and straight quotes are the same key */
+const plain=s=>s.replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/\u00a0/g,' ');
+/* Languages with spaces are judged word by word, so one slip can't spoil the rest of the line. */
+function byWord(typed,goal){
+  const tw=typed.split(' '),gw=goal.split(' '),r={ok:0,wrong:0,extra:0,missed:0,good:0,all:chars(typed).length,marks:[]};
+  tw.forEach((w,i)=>{
+    const t=chars(w),g=chars(gw[i]??''),last=i===tw.length-1,right=last?t.every((c,k)=>c===g[k]):w===gw[i];
+    g.forEach((c,k)=>{if(k<t.length)t[k]===c?r.ok++:r.wrong++;else if(!last)r.missed++;r.marks.push(k<t.length?(t[k]===c?'ok':'no'):last?'':'no')});
+    const over=Math.max(0,t.length-g.length);r.extra+=over;for(let k=0;k<over;k++)r.marks.push('+'+t[g.length+k]);
+    if(!last){if(right)r.ok++;else r.wrong++;r.marks.push(right?'ok':'no')}
+    if(right)r.good+=t.length+(last?0:1);
+  });
+  return r;
+}
+/* Without spaces, the typed text is lined up with the passage by edit distance. */
+function byCharacter(typed,goal){
+  const t=chars(typed),g=chars(goal).slice(0,t.length+12),n=t.length,m=g.length,r={ok:0,wrong:0,extra:0,missed:0,good:0,all:n,marks:[]};
+  const d=Array.from({length:n+1},(_,i)=>{const a=new Uint16Array(m+1);a[0]=i;return a});for(let k=0;k<=m;k++)d[0][k]=k;
+  for(let i=1;i<=n;i++)for(let k=1;k<=m;k++)d[i][k]=Math.min(d[i-1][k-1]+(t[i-1]===g[k-1]?0:1),d[i-1][k]+1,d[i][k-1]+1);
+  let i=n,k=n?d[n].indexOf(Math.min(...d[n])):0;const back=[];
+  while(i||k){
+    if(i&&k&&d[i][k]===d[i-1][k-1]+(t[i-1]===g[k-1]?0:1)){const y=t[i-1]===g[k-1];y?r.ok++:r.wrong++;back.push(y?'ok':'no');i--;k--}
+    else if(i&&d[i][k]===d[i-1][k]+1){r.extra++;back.push('+'+t[i-1]);i--}
+    else{r.missed++;back.push('no');k--}
+  }
+  r.good=r.ok;r.marks=back.reverse();return r;
+}
+const judge=v=>(trial.spaced?byWord:byCharacter)(plain(v),trial.goal);
+
+function openTest(){startTest(length)}
 function startTest(seconds){
-  stopTest();const c=code(),src=TEXT[c]||TEXT[Object.keys(TEXT).find(k=>k.split('-')[0]===c.split('-')[0])]||TEXT.en;
-  trial={seconds,goal:chars(src.repeat(3)),engine:new Engine(limitOf(c)),segs:[],start:null,timer:null,composing:false};
-  view='test';draw();$('entry').value='';$('entry').disabled=false;$('clock').textContent=seconds;$('result').textContent='';$('leave').textContent='Cancel';$('keep').hidden=$('again').hidden=true;$('entry').parentNode.hidden=$('passage').hidden=false;
-  $('passage').lang=c;paint();$('entry').focus();
+  stopTest();length=seconds;const c=code(),src=TEXT[c]||TEXT[Object.keys(TEXT).find(k=>k.split('-')[0]===c.split('-')[0])]||TEXT.en;
+  trial={seconds,code:c,spaced:src.includes(' '),show:src.repeat(3),goal:plain(src.repeat(3)),engine:new Engine(limitOf(c)),segs:[],start:null,timer:null,composing:false,value:'',net:0,keys:[],log:[],hits:0,slips:[]};
+  view='test';draw();$('trial').hidden=false;$('score').hidden=true;
+  $('entry').value='';$('entry').disabled=false;$('clock').textContent=seconds;$('leave').textContent='Cancel';$('keep').hidden=$('again').hidden=true;
+  $('lengths').hidden=false;document.querySelectorAll('#lengths button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.test===seconds));
+  $('passage').lang=c;paint(judge(''));$('entry').focus();
 }
 function stopTest(){clearInterval(trial?.timer);trial=null}
-function paint(){
-  const typed=chars($('entry').value),at=typed.length,from=Math.max(0,at-90),g=trial.goal;let h='';
-  /* the passage scrolls once you are a few lines in */
-  for(let i=from;i<Math.min(g.length,from+420);i++)h+=i<at?`<span class="${typed[i]===g[i]?'ok':'no'}">${esc(g[i])}</span>`:i===at?`<u>${esc(g[i])}</u>`:esc(g[i]);
-  $('passage').innerHTML=h;
+function paint(r){
+  const g=chars(trial.show),at=r.marks.length,from=Math.max(0,at-90);let h='',k=0;
+  r.marks.forEach((m,i)=>{const c=m[0]==='+'?m.slice(1):g[k++];if(i>=from)h+=m?`<span class="${m==='ok'?'ok':'no'}">${esc(c)}</span>`:(r.next??=1,`${i===r.marks.findIndex(x=>!x)?'<u>':''}${esc(c)}${i===r.marks.findIndex(x=>!x)?'</u>':''}`)});
+  const rest=g.slice(k,k+420);if(rest.length&&!r.marks.includes(''))h+=`<u>${esc(rest.shift())}</u>`;
+  $('passage').innerHTML=h+rest.map(esc).join('');
+}
+/* takes in what the last press or finished composition changed */
+function commit(){
+  const v=$('entry').value,t=performance.now()/1000-(trial.start??performance.now()/1000),old=judge(trial.value),r=judge(v);
+  const added=chars(v).length-chars(trial.value).length;
+  if(added>0){const hit=Math.min(added,Math.max(0,r.ok-old.ok));trial.hits+=hit;for(let i=hit;i<added;i++)trial.slips.push(t)}
+  trial.value=v;trial.log.push({t,good:r.good,all:trial.spaced?r.all:trial.net,share:r.ok/Math.max(1,r.ok+r.wrong+r.extra)});paint(r);
 }
 $('entry').addEventListener('compositionstart',()=>{if(trial)trial.composing=true});
-$('entry').addEventListener('compositionend',()=>{if(trial){trial.composing=false;paint()}});
+$('entry').addEventListener('compositionend',()=>{if(trial){trial.composing=false;commit()}});
 $('entry').addEventListener('paste',e=>e.preventDefault());
-$('entry').addEventListener('input',()=>{if(trial&&!trial.composing)paint()});
+$('entry').addEventListener('input',()=>{if(trial&&!trial.composing&&$('entry').value!==trial.value)commit()});
 $('entry').addEventListener('keydown',e=>{
   if(!trial)return;if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();return}
   const k=kindOf(e);if(!k)return;const t=e.timeStamp/1000;
-  if(trial.start===null){if(k!=='text')return;trial.start=t;trial.timer=setInterval(tick,200)}
+  if(trial.start===null){if(k!=='text')return;trial.start=t;trial.timer=setInterval(tick,100);$('lengths').hidden=true}
+  if(k==='text')trial.keys.push(t-trial.start);
+  trial.net=Math.max(0,trial.net+(k==='text'?1:k==='deletion'?-1:0));
   const o=trial.engine.press(k,t);if(o.ended)trial.segs.push(o.ended);
 });
 function tick(){const left=trial.seconds-(performance.now()/1000-trial.start);$('clock').textContent=Math.max(0,Math.ceil(left));if(left<=0)finishTest()}
+
+const wpmOf=(n,s)=>n/5/(s/60);
+/* the same definitions as Monkeytype, so the two can be compared */
+function results(){
+  const T=trial.seconds,at=s=>trial.log.filter(x=>x.t<=s).at(-1)||{good:0,all:0,share:0};
+  const speeds=s=>{const x=at(s);return{raw:wpmOf(x.all,s),wpm:trial.spaced?wpmOf(x.good,s):wpmOf(x.all,s)*x.share}};
+  const line=Array.from({length:T},(_,i)=>({s:i+1,...speeds(i+1),now:trial.keys.filter(k=>k>=i&&k<i+1).length*12,slips:trial.slips.filter(k=>k>=i&&k<i+1).length}));
+  const mean=line.reduce((a,p)=>a+p.now,0)/T,dev=Math.sqrt(line.reduce((a,p)=>a+(p.now-mean)**2,0)/T),v=mean?dev/mean:9;
+  const slips=trial.slips.filter(t=>t<=T).length,seg=trial.segs.reduce((a,b)=>({characters:a.characters+b.characters,seconds:a.seconds+b.seconds}),{characters:0,seconds:0});
+  return{line,...speeds(T),acc:trial.hits+slips?trial.hits/(trial.hits+slips):null,steady:Math.max(0,1-Math.tanh(v+v**3/3+v**5/5)),flow:speed(seg),count:judge(trial.value)};
+}
+let shownTest=null;
+const figure=([a,b])=>`<div class="fig"><b>${String(a).replace(/ (\w+)$/,' <small>$1</small>')}</b><span>${b}</span></div>`;
 function finishTest(){
   clearInterval(trial.timer);const s=trial.engine.close();if(s)trial.segs.push(s);
-  const typed=chars($('entry').value),right=typed.filter((c,i)=>c===trial.goal[i]).length;
-  const t=trial.segs.reduce((a,b)=>({characters:a.characters+b.characters,seconds:a.seconds+b.seconds}),{characters:0,seconds:0}),w=speed(t);
-  $('entry').disabled=true;$('entry').parentNode.hidden=$('passage').hidden=true;$('again').hidden=false;$('leave').textContent='Back';
-  $('clock').textContent=w===null?'–':Math.round(w);
-  const ok=w!==null&&typed.length&&right/typed.length>=.7;
-  $('result').textContent=w===null?'Too little typing to measure.':`words per minute, ${Math.round(right/Math.max(1,typed.length)*100)}% accurate. Measured the way your daily typing is, without the pauses.${ok?'':' Too many characters missed the passage to use this one.'}`;
-  $('keep').hidden=!ok;$('keep').onclick=()=>{setBase(w,'test');go('home')};
+  if(trial.composing)commit();
+  const r=results(),c=r.count,ok=r.flow!==null&&r.acc>=.7,pc=v=>Math.round(v*100)+'%';shownTest=r;
+  $('entry').disabled=true;$('trial').hidden=true;$('score').hidden=false;$('lengths').hidden=true;$('again').hidden=false;$('leave').textContent='Done';
+  $('tWpm').textContent=Math.round(r.wpm);$('tAcc').textContent=r.acc===null?'–':pc(r.acc);
+  $('tFigs').innerHTML=[[Math.round(r.raw),'raw wpm, typos included'],[`${c.ok}/${c.wrong}/${c.extra}/${c.missed}`,'characters right, wrong, extra, missed'],[pc(r.steady),'consistency'],[r.flow===null?'–':Math.round(r.flow),'raw wpm without pauses'],[trial.seconds+' s',esc(nameOf(trial.code))]].map(figure).join('');
+  $('result').textContent=r.flow===null?'Too little typing to measure.':ok?'Cadenza’s daily number is raw wpm without pauses, so that is the one it uses as your starting point.':'Accuracy has to reach 70% to use this as a starting point.';
+  $('keep').hidden=!ok;$('keep').onclick=()=>{setBase(r.flow,'test');go('home')};
+  $('tRead').textContent='';drawTest();
 }
+const tc=$('tChart');let tp=null;
+function drawTest(){
+  const W=tc.clientWidth,H=tc.clientHeight,r=shownTest;if(!W||!r)return;
+  const P=r.line,top=Math.max(40,...P.flatMap(p=>[p.now,p.raw,p.wpm])),step=top>160?50:top>80?40:20,hi=Math.ceil(top/step)*step,L=34,R=66,T=10,B=26,x=s=>L+(W-L-R)*(s-1)/(P.length-1),y=v=>T+(H-T-B)*(1-v/hi);
+  const path=k=>P.map(p=>x(p.s).toFixed(1)+','+y(p[k]).toFixed(1)).join(' '),end=P.at(-1);let s='';
+  for(let v=0;v<=hi;v+=step)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="0" y="${y(v)+4}">${v}</text>`;
+  const gap=P.length>30?10:P.length>15?5:3;for(let i=gap;i<=P.length;i+=gap)s+=`<text x="${x(i)}" y="${H-4}" text-anchor="middle">${i} s</text>`;
+  s+=`<polyline fill="none" stroke="var(--soft)" stroke-opacity=".55" stroke-width="1.5" stroke-linejoin="round" points="${path('now')}"/><polyline fill="none" stroke="var(--num)" stroke-width="1.5" stroke-dasharray="2 5" stroke-linecap="round" points="${path('raw')}"/><polyline fill="none" stroke="var(--line)" stroke-width="2.25" stroke-linejoin="round" points="${path('wpm')}"/>`;
+  P.forEach(p=>{for(let i=0;i<Math.min(4,p.slips);i++){const a=x(p.s),b=y(0)-9-i*9;s+=`<path d="M${a-2.5} ${b-2.5}l5 5m0 -5l-5 5" stroke="var(--bad)" stroke-width="1.5"/>`}});
+  let a=y(end.raw),b=y(end.wpm);if(b-a<17){const m=(a+b)/2;a=m-8.5;b=m+8.5}
+  s+=`<text x="${W-R+9}" y="${a+4}" style="fill:var(--num)">raw</text><text x="${W-R+9}" y="${b+4}" style="fill:var(--line)">wpm</text><g id="tCross"></g>`;
+  tc.innerHTML=s;tp={P,x,y,T,bottom:y(0),at:null};
+  tc.setAttribute('aria-label',`Speed over the test, ending at ${Math.round(end.wpm)} words per minute, ${Math.round(end.raw)} raw`);
+}
+function tPoint(i){
+  const c=tc.querySelector('#tCross'),p=i===null?null:tp?.P[i];if(!c)return;tp.at=p?i:null;
+  c.innerHTML=p?`<line x1="${tp.x(p.s)}" x2="${tp.x(p.s)}" y1="${tp.T}" y2="${tp.bottom}" stroke="var(--soft)" stroke-opacity=".7"/><circle cx="${tp.x(p.s)}" cy="${tp.y(p.wpm)}" r="4" fill="var(--line)"/>`:'';
+  $('tRead').textContent=p?`${p.s} s: ${Math.round(p.wpm)} wpm, ${Math.round(p.raw)} raw, ${p.now} in this second${p.slips?`, ${p.slips} error${p.slips>1?'s':''}`:''}`:'';
+}
+tc.onpointermove=tc.onpointerdown=e=>{if(!tp)return;const px=e.clientX-tc.getBoundingClientRect().left;let b=0;tp.P.forEach((p,i)=>{if(Math.abs(tp.x(p.s)-px)<Math.abs(tp.x(tp.P[b].s)-px))b=i});tPoint(b)};
+tc.onpointerleave=tc.onblur=()=>tPoint(null);
+tc.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(!d||!tp)return;e.preventDefault();tPoint(tp.at===null?tp.P.length-1:Math.min(tp.P.length-1,Math.max(0,tp.at+d)))};
+new ResizeObserver(()=>{if(view==='test')drawTest()}).observe(tc);
 document.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>startTest(+b.dataset.test));
-$('again').onclick=()=>startTest(trial.seconds);$('leave').onclick=()=>go('settings');
+$('again').onclick=openTest;$('leave').onclick=()=>go('home');$('testNav').onclick=openTest;
 
 draw();if(mac)tell({do:'ready'});
 }

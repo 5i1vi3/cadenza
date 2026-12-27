@@ -228,12 +228,13 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
-        let speed = todayWPM.map { "\(Int($0.rounded())) wpm today" } ?? "Nothing typed yet today"
+        let speed = todayWPM.map { "\(Int($0.rounded())) raw wpm today" } ?? "Nothing typed yet today"
         menu.addItem(withTitle: Keyboard.isAllowed ? speed : "Needs Input Monitoring", action: nil, keyEquivalent: "")
         menu.addItem(.separator())
         let count = menu.addItem(withTitle: "Count My Typing", action: #selector(toggleRunning), keyEquivalent: "")
         count.state = running ? .on : .off
         menu.addItem(withTitle: "Open Cadenza", action: #selector(openWindow), keyEquivalent: "")
+        menu.addItem(withTitle: "Take a Typing Test", action: #selector(openTest), keyEquivalent: "")
         menu.addItem(withTitle: "Hide from Menu Bar", action: #selector(hideMenuBar), keyEquivalent: "")
         menu.addItem(.separator())
         menu.addItem(withTitle: "Quit Cadenza", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
@@ -252,6 +253,11 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     // MARK: Window
+
+    @objc private func openTest() {
+        openWindow()
+        panel?.startTest()
+    }
 
     @objc private func openWindow() {
         if panel == nil {
@@ -279,6 +285,9 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         switch message["do"] as? String {
         case "ready":
             keep(engine.settle(at: Keyboard.now))
+            panel?.show(state)
+            panel?.pageIsReady()
+            return
         case "settings":
             guard let raw = message["settings"], let data = try? JSONSerialization.data(withJSONObject: raw),
                   let settings = try? JSONDecoder().decode(Settings.self, from: data) else { return }
@@ -350,6 +359,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         add("Edit", [("Undo", Selector(("undo:")), "z"), ("Cut", #selector(NSText.cut(_:)), "x"),
                      ("Copy", #selector(NSText.copy(_:)), "c"), ("Paste", #selector(NSText.paste(_:)), "v"),
                      ("Select All", #selector(NSText.selectAll(_:)), "a")])
+        add("Test", [("Take a Typing Test", #selector(openTest), "t")])
         add("Window", [("Close", #selector(NSWindow.performClose(_:)), "w"),
                        ("Minimize", #selector(NSWindow.performMiniaturize(_:)), "m")])
         return main

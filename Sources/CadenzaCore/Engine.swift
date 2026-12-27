@@ -9,13 +9,21 @@ public enum Stroke: Equatable {
 }
 
 /// A run of typing with no pause longer than the limit.
+///
+/// Its speed is raw: nothing here knows whether the text was right.
 public struct Segment: Equatable {
     public var characters: Int
     public var seconds: Double
+    /// Presses that made text, and presses of delete. Characters are the first minus the second,
+    /// apart from the press that opened the segment.
+    public var keys: Int
+    public var deletions: Int
 
-    public init(characters: Int, seconds: Double) {
+    public init(characters: Int, seconds: Double, keys: Int = 0, deletions: Int = 0) {
         self.characters = characters
         self.seconds = seconds
+        self.keys = keys
+        self.deletions = deletions
     }
 
     /// Five characters to a word, as in standard typing tests.
@@ -36,6 +44,8 @@ public struct Engine {
     private var lastWasText = false
     private var characters = 0
     private var seconds = 0.0
+    private var keys = 0
+    private var deletions = 0
 
     public init(limit: Double = Rhythm.startingLimit) { self.limit = limit }
 
@@ -56,6 +66,7 @@ public struct Engine {
                 ended = close()
             }
         }
+        if stroke == .text { keys += 1 } else { deletions += 1 }
         last = time
         lastWasText = stroke == .text
         return (ended, gap)
@@ -79,9 +90,9 @@ public struct Engine {
     public var isOpen: Bool { seconds > 0 }
 
     private mutating func finish() -> Segment? {
-        defer { characters = 0; seconds = 0 }
+        defer { characters = 0; seconds = 0; keys = 0; deletions = 0 }
         guard seconds > 0 else { return nil }
-        let segment = Segment(characters: max(0, characters), seconds: seconds)
+        let segment = Segment(characters: max(0, characters), seconds: seconds, keys: keys, deletions: deletions)
         return segment.wpm <= Self.ceiling ? segment : nil
     }
 }
