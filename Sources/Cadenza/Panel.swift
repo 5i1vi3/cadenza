@@ -83,11 +83,7 @@ final class Panel: NSObject, NSWindowDelegate, WKNavigationDelegate, NSToolbarDe
     // MARK: Toolbar
 
     private static let ranges = ["today", "month", "year"]
-    private static let looks: [(name: String, title: String, colors: [NSColor])] = [
-        ("facade", "Facade", [NSColor(hex: 0xefe7da), NSColor(hex: 0x8a5a2b)]),
-        ("office", "Office", [NSColor(hex: 0x2b2e33), NSColor(hex: 0xc9d3dc)]),
-        ("signature", "Signature", [NSColor(hex: 0x070725), NSColor(hex: 0xbee9e9)]),
-    ]
+    private static let looks = ["facade", "office", "signature"]
 
     private lazy var rangeItem: NSToolbarItemGroup = {
         let titles = ["Today", "30 days", "Year"]
@@ -97,12 +93,20 @@ final class Panel: NSObject, NSWindowDelegate, WKNavigationDelegate, NSToolbarDe
         return group
     }()
 
-    private lazy var lookItem: NSToolbarItemGroup = {
-        let group = NSToolbarItemGroup(itemIdentifier: .look, images: Self.looks.map { Self.swatch($0.colors, $0.title) },
-                                       selectionMode: .selectOne, labels: Self.looks.map(\.title),
-                                       target: self, action: #selector(pickLook))
-        for (item, look) in zip(group.subitems, Self.looks) { item.toolTip = look.title }
-        return group
+    private lazy var lookSwitch: LookSwitch = {
+        let control = LookSwitch([("sun.max.fill", "Facade, light"), ("sun.horizon.fill", "Office, dusk"),
+                                  ("moon.fill", "Signature, midnight")])
+        control.onPick = { [weak self] index in self?.call("cadenza.look(value)", with: Self.looks[index]) }
+        return control
+    }()
+
+    private lazy var lookItem: NSToolbarItem = {
+        let item = NSToolbarItem(itemIdentifier: .look)
+        item.label = "Theme"
+        item.view = lookSwitch
+        // The switch is its own glass. Without this, macOS would put a second pane behind it.
+        item.isBordered = false
+        return item
     }()
 
     private lazy var runItem = button(.run, "pause", "Pause counting", #selector(toggle))
@@ -123,28 +127,6 @@ final class Panel: NSObject, NSWindowDelegate, WKNavigationDelegate, NSToolbarDe
         item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: label)
         item.label = label
         item.toolTip = label
-    }
-
-    private static func swatch(_ colors: [NSColor], _ title: String) -> NSImage {
-        let image = NSImage(size: NSSize(width: 16, height: 16), flipped: false) { rect in
-            let circle = NSBezierPath(ovalIn: rect.insetBy(dx: 1, dy: 1))
-            NSGraphicsContext.saveGraphicsState()
-            circle.addClip()
-            colors[0].setFill()
-            rect.fill()
-            let half = NSBezierPath()
-            half.move(to: NSPoint(x: 0, y: 0)); half.line(to: NSPoint(x: 16, y: 16)); half.line(to: NSPoint(x: 16, y: 0))
-            half.close()
-            colors[1].setFill()
-            half.fill()
-            NSGraphicsContext.restoreGraphicsState()
-            NSColor.gray.setStroke()
-            circle.lineWidth = 0.75
-            circle.stroke()
-            return true
-        }
-        image.accessibilityDescription = title
-        return image
     }
 
     func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
@@ -172,11 +154,6 @@ final class Panel: NSObject, NSWindowDelegate, WKNavigationDelegate, NSToolbarDe
         call("cadenza.range(value)", with: Self.ranges[rangeItem.selectedIndex])
     }
 
-    @objc private func pickLook() {
-        guard Self.looks.indices.contains(lookItem.selectedIndex) else { return }
-        call("cadenza.look(value)", with: Self.looks[lookItem.selectedIndex].name)
-    }
-
     @objc private func toggle() { onToggle?() }
     private var isReady = false
     private var wantsTest = false
@@ -201,8 +178,7 @@ final class Panel: NSObject, NSWindowDelegate, WKNavigationDelegate, NSToolbarDe
     fileprivate func receive(_ message: [String: Any]) {
         guard message["do"] as? String == "view" else { onMessage?(message); return }
         rangeItem.selectedIndex = Self.ranges.firstIndex(of: message["range"] as? String ?? "") ?? -1
-        let look = Self.looks.firstIndex { $0.name == message["look"] as? String }
-        for index in Self.looks.indices { lookItem.setSelected(index == look, at: index) }
+        lookSwitch.select(Self.looks.firstIndex(of: message["look"] as? String ?? ""))
         let isHome = message["view"] as? String == "home"
         dress(settingsItem, isHome ? "gearshape" : "checkmark", isHome ? "Settings" : "Done")
     }
@@ -229,13 +205,6 @@ private extension NSToolbarItem.Identifier {
     static let run = Self("run")
     static let test = Self("test")
     static let settings = Self("settings")
-}
-
-private extension NSColor {
-    convenience init(hex: Int) {
-        self.init(srgbRed: CGFloat(hex >> 16 & 255) / 255, green: CGFloat(hex >> 8 & 255) / 255,
-                  blue: CGFloat(hex & 255) / 255, alpha: 1)
-    }
 }
 
 /// WebKit holds its message handler strongly; this keeps that from holding the panel.
