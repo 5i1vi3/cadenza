@@ -34,10 +34,11 @@ sleep 3
 open /Applications/Cadenza.app
 sleep 3
 screencapture -x build/window.png
-osascript -e 'tell application "System Events" to tell process "Cadenza" to get {position, size, description} of every radio button of radio group 1 of toolbar 1 of window 1' || true
-osascript -e 'tell application "System Events" to tell process "Cadenza" to get entire contents of toolbar 1 of window 1' || true
-osascript -e 'tell application "System Events" to click at {680, 61}'; sleep 2
-screencapture -x build/first.png
+osascript -e 'tell application "System Events" to keystroke "t" using command down'; sleep 2
+screencapture -x build/test.png
+osascript -e 'tell application "System Events" to keystroke "Two"'; sleep 1
+screencapture -x build/running.png
+osascript -l JavaScript -e 'ObjC.import("AppKit"); const i=$.NSWorkspace.sharedWorkspace.iconForFile("/Applications/Cadenza.app"); i.setSize($.NSMakeSize(512,512)); $.NSBitmapImageRep.imageRepWithData(i.TIFFRepresentation).representationUsingTypeProperties(4,$()).writeToFileAtomically("build/icon.png",true)'
 osascript -e 'tell application "System Events" to keystroke "w" using command down'
 sleep 3
 pid=$(pgrep -x Cadenza)
