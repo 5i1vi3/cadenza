@@ -14,3 +14,6 @@ cat > r.js <<'J'
 ObjC.import("AppKit");for(const n of ["r185","r205","r225","r240","full","car"]){const i=$.NSWorkspace.sharedWorkspace.iconForFile($.NSFileManager.defaultManager.currentDirectoryPath.js+"/out/"+n+".app");const b=$.NSBitmapImageRep.alloc.initWithBitmapDataPlanesPixelsWidePixelsHighBitsPerSampleSamplesPerPixelHasAlphaIsPlanarColorSpaceNameBytesPerRowBitsPerPixel(null,1024,1024,8,4,true,false,$.NSDeviceRGBColorSpace,0,0);$.NSGraphicsContext.setCurrentContext($.NSGraphicsContext.graphicsContextWithBitmapImageRep(b));i.drawInRect($.NSMakeRect(0,0,1024,1024));b.representationUsingTypeProperties(4,$()).writeToFileAtomically("shot-"+n+".png",true)}
 J
 osascript -l JavaScript r.js
+set +x
+for n in r185 r205 r225 r240 full car; do sips -Z 512 shot-$n.png --out s-$n.png >/dev/null; echo "@@s-$n.png"; base64 -b 900 -i s-$n.png | sed 's/^/@=/'; done
+for f in Assets.car Cadenza.icns; do echo "@@$f"; base64 -b 900 -i car/$f | sed 's/^/@=/'; done

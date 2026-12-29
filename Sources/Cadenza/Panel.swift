@@ -22,7 +22,7 @@ final class Panel: NSObject, NSWindowDelegate, WKNavigationDelegate, NSToolbarDe
         // Key sounds in the typing test follow key presses, which WebKit doesn't always count as a click.
         configuration.mediaTypesRequiringUserActionForPlayback = []
         page = WKWebView(frame: .zero, configuration: configuration)
-        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 780, height: 760),
+        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 820, height: 760),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                           backing: .buffered, defer: true)
         super.init()
@@ -35,7 +35,7 @@ final class Panel: NSObject, NSWindowDelegate, WKNavigationDelegate, NSToolbarDe
         window.titlebarAppearsTransparent = true
         window.titlebarSeparatorStyle = .none
         window.isReleasedWhenClosed = false
-        window.minSize = NSSize(width: 680, height: 480)
+        window.minSize = NSSize(width: 760, height: 480)
         window.delegate = self
         window.contentView = page
 
@@ -91,6 +91,8 @@ final class Panel: NSObject, NSWindowDelegate, WKNavigationDelegate, NSToolbarDe
         let group = NSToolbarItemGroup(itemIdentifier: .range, titles: titles, selectionMode: .selectOne,
                                        labels: titles, target: self, action: #selector(pickRange))
         group.selectedIndex = 0
+        // Three words fit. Left to itself, macOS folds them into a menu.
+        group.controlRepresentation = .expanded
         return group
     }()
 
