@@ -206,25 +206,13 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let font = record.settings.menuFont == "system" ? Self.systemFont : Self.serifFont
         if button.font !== font { button.font = font }
         if button.title != title { button.title = title }
-        let image = title.isEmpty ? Self.glyph : nil
+        let image = title.isEmpty ? (running ? Self.restMark : Self.pausedMark) : nil
         if button.image !== image { button.image = image }
         button.appearsDisabled = !running || !Keyboard.isAllowed
     }
 
-    /// A rising line with a pause in it.
-    private static let glyph: NSImage = {
-        let image = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { _ in
-            let path = NSBezierPath()
-            path.move(to: NSPoint(x: 2, y: 5)); path.line(to: NSPoint(x: 7, y: 7.5))
-            path.move(to: NSPoint(x: 11, y: 9.5)); path.line(to: NSPoint(x: 16, y: 13))
-            path.lineWidth = 1.8
-            path.lineCapStyle = .round
-            path.stroke()
-            return true
-        }
-        image.isTemplate = true
-        return image
-    }()
+    private static let restMark = Mark.rest.image(size: 18)
+    private static let pausedMark = Mark.caesura.image(size: 18)
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
@@ -241,7 +229,13 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         for item in menu.items where item.action != nil && item.action != #selector(NSApplication.terminate(_:)) {
             item.target = self
         }
+        for (title, symbol) in Self.menuSymbols {
+            menu.item(withTitle: title)?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
+        }
     }
+
+    private static let menuSymbols = ["Open Cadenza": "macwindow", "Take a Typing Test": "timer",
+                                      "Hide from Menu Bar": "eye.slash", "Quit Cadenza": "power"]
 
     @objc private func toggleRunning() { setRunning(!running) }
 

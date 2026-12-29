@@ -4,12 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!--web-->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src file:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src file:; img-src data:">
 <!--/web-->
 <title>Cadenza</title>
 <style>
 @font-face{font-family:"Cadenza Serif";font-style:italic;font-weight:400;src:url(Fonts/NotoSerif_Condensed-Italic.ttf)}
-@font-face{font-family:"Cadenza Serif";font-weight:300;src:url(Fonts/NotoSerif_Condensed-Light.ttf)}
 @property --bg{syntax:"<color>";inherits:true;initial-value:#070725}@property --ink{syntax:"<color>";inherits:true;initial-value:#f4f3ef}@property --num{syntax:"<color>";inherits:true;initial-value:#bee9e9}@property --line{syntax:"<color>";inherits:true;initial-value:#fad2a5}
 /* signature: midnight, mint, champagne */
 :root{color-scheme:dark;--bg:#070725;--ink:#f4f3ef;--num:#bee9e9;--line:#fad2a5;
@@ -19,6 +18,7 @@
 :root[data-look=facade]{color-scheme:light;--bg:#efe7da;--ink:#2a231d;--num:#2a231d;--line:#8a5a2b;--soft:#6d6154;--halo:#fffdf8;--bad:#a8182f;--glow:var(--line)}
 /* on a pale ground, white rims need a shadow line to stand on */
 :root[data-tone=light]{--rim:#fff;--sun:#c98a3c}
+:root[data-tone=light] .haze{opacity:.55}
 :root[data-tone=light] .track{background:rgba(255,255,255,.22);box-shadow:0 0 0 .75px rgba(80,55,25,.2),inset 0 1px 3px rgba(80,55,25,.09)}
 :root[data-tone=light] :is(.thumb,.act:not(.main)){background:linear-gradient(165deg,rgba(255,255,255,.78),rgba(255,255,255,.34) 55%,rgba(255,255,255,.6));box-shadow:0 0 0 .75px rgba(80,55,25,.26),inset 0 0 0 3px rgba(255,255,255,.3),inset 0 -3px 5px -2px rgba(120,85,45,.2),0 3px 9px -2px rgba(80,55,25,.26)}
 :root[data-tone=light] .act:not(.main):hover{background:linear-gradient(165deg,#fff,rgba(255,255,255,.55) 55%,rgba(255,255,255,.85))}
@@ -29,7 +29,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 main{max-width:920px;margin:0 auto;padding:clamp(4px,3vh,24px) clamp(20px,5vw,48px) 24px}
 h1,h2,p,dl,dd{margin:0;font-weight:400}
-.big,h2,.fig b,#unit{font-family:"Cadenza Serif","Noto Serif",serif;font-weight:400;font-style:italic;font-variant-numeric:lining-nums}
+.big,h2,.fig b,#unit,.val{font-family:"Cadenza Serif","Noto Serif",serif;font-weight:400;font-style:italic;font-variant-numeric:lining-nums}
 button,select,input,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;min-height:44px;cursor:pointer;text-underline-offset:5px;text-decoration-thickness:1px}
 /* One glass for every control: a clear pill with a hairline of light, and a thicker lens for whatever is chosen. */
@@ -38,13 +38,15 @@ button{background:none;border:0;padding:0;min-height:44px;cursor:pointer;text-un
 #nav::before,#power::before,#testNav::before{opacity:0}#nav:hover::before,#power:hover::before,#testNav:hover::before{opacity:.8}
 .track{display:inline-flex;padding:3px;background:color-mix(in srgb,var(--ink) 3%,transparent)}
 .track::before{opacity:.62}
-.track button{position:relative;z-index:1;color:var(--soft);transition:color .3s}.track button:hover,.track button[aria-pressed=true]{color:var(--ink)}
+.track button{flex:none;position:relative;z-index:1;color:var(--soft);transition:color .3s}.track button:hover,.track button[aria-pressed=true]{color:var(--ink)}
 .thumb{position:absolute;left:0;top:3px;bottom:3px;opacity:0;pointer-events:none}
 .ready .thumb{transition:transform .55s cubic-bezier(.32,1.28,.42,1),width .45s cubic-bezier(.32,1.1,.42,1),opacity .2s}
 /* the lens: light gathers at its edge and leaves the middle clear */
 .thumb,.act{background:radial-gradient(120% 150% at 50% 50%,transparent 52%,color-mix(in srgb,var(--rim) 15%,transparent) 88%),linear-gradient(160deg,color-mix(in srgb,var(--ink) 9%,transparent),color-mix(in srgb,var(--ink) 3%,transparent));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--ink) 4%,transparent),inset 0 2px 3px -1px color-mix(in srgb,var(--rim) 60%,transparent),inset 0 -3px 5px -2px color-mix(in srgb,var(--rim) 42%,transparent),0 3px 10px -2px rgba(0,0,0,.28)}
 /* mid-slide, an eclipse */
-.thumb i{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;opacity:0;border:1.5px solid var(--sun);box-shadow:0 0 8px 1px var(--sun),inset 0 0 4px var(--sun)}
+.thumb i{--ring:var(--sun);position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;opacity:0;border:1.5px solid var(--ring);box-shadow:0 0 8px 1px var(--ring),inset 0 0 4px var(--ring)}
+/* gold belongs to the sun; dusk is lavender and midnight is mint */
+[data-to=office] .thumb i{--ring:#bda6f7}[data-to=signature] .thumb i{--ring:#bee9e9}
 /* actions */
 .act{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 21px;font-size:15px;font-weight:500;line-height:1;white-space:nowrap;user-select:none;-webkit-user-select:none}
 .act::before{opacity:.8}.act:hover::before{opacity:1}
@@ -57,8 +59,20 @@ button{background:none;border:0;padding:0;min-height:44px;cursor:pointer;text-un
 .act,#nav,#power,#testNav{transition:background .2s,box-shadow .25s,transform .35s cubic-bezier(.3,1.6,.5,1)}.track button{border-radius:99px}
 .act:active,#nav:active,#testNav:active,#power:active{transform:scale(.95)}
 select,input[type=number]{background:none;border:0;border-bottom:1px solid var(--soft);border-radius:0;height:36px;padding:0 2px}
-select{field-sizing:content;max-width:100%;text-overflow:ellipsis;appearance:none;-webkit-appearance:none;padding-right:18px;cursor:pointer;background:linear-gradient(45deg,transparent 50%,var(--soft) 50%) calc(100% - 7px) 15px/5px 5px no-repeat,linear-gradient(-45deg,transparent 50%,var(--soft) 50%) calc(100% - 2px) 15px/5px 5px no-repeat}
+select{field-sizing:content;max-width:100%;text-overflow:ellipsis;appearance:none;-webkit-appearance:none;padding-right:20px;cursor:pointer}
+.pick{position:relative;display:inline-flex;max-width:100%}.pick::after{content:"";position:absolute;right:2px;top:50%;width:12px;height:14px;margin-top:-7px;pointer-events:none;background:var(--soft);-webkit-mask:var(--sf-chevron) center/contain no-repeat;mask:var(--sf-chevron) center/contain no-repeat}
+.sf{flex:none;width:16px;height:16px;margin-right:8px;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;pointer-events:none}
+.mark{flex:none;width:1.25em;height:1.25em;overflow:visible;fill:var(--line)}.mark .lead-bar{fill:var(--num)}
+input[type=range]{appearance:none;-webkit-appearance:none;width:min(100%,250px);height:32px;margin:0;background:none;cursor:pointer;--v:0%}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:9px;background:linear-gradient(90deg,var(--line) var(--v),color-mix(in srgb,var(--ink) 22%,transparent) var(--v))}
+input[type=range]::-moz-range-track{height:3px;border-radius:9px;background:linear-gradient(90deg,var(--line) var(--v),color-mix(in srgb,var(--ink) 22%,transparent) var(--v))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:20px;margin-top:-8.5px;border-radius:99px;border:1px solid color-mix(in srgb,var(--rim) 62%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--ink) 22%,var(--bg)),color-mix(in srgb,var(--ink) 9%,var(--bg)));box-shadow:inset 0 1px 2px color-mix(in srgb,var(--rim) 50%,transparent),inset 0 -2px 4px -1px color-mix(in srgb,var(--rim) 34%,transparent),0 2px 7px -1px rgba(0,0,0,.35)}
+input[type=range]::-moz-range-thumb{width:28px;height:18px;border-radius:99px;border:1px solid color-mix(in srgb,var(--rim) 62%,transparent);background:color-mix(in srgb,var(--ink) 16%,var(--bg))}
+:root[data-tone=light] input[type=range]::-webkit-slider-thumb{border-color:rgba(80,55,25,.26);background:linear-gradient(165deg,#fff,#f7f1e7)}
+input[type=range]:focus-visible{outline:2px solid var(--glow);outline-offset:3px;border-radius:99px}
+.val{font-size:20px;line-height:1.2;min-width:3.2em}
 option{background:var(--bg);color:var(--ink)}
+@media(pointer:coarse){.track button,.ranges button{min-height:40px!important}}
 input[type=number]{width:76px;-moz-appearance:textfield}
 input[type=checkbox],input[type=radio]{accent-color:var(--ink);width:16px;height:16px;margin:0}
 :focus-visible{outline:2px solid var(--line);outline-offset:3px}
@@ -76,8 +90,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink);width:16px;height
 <main>
 
 <style>
-header{display:flex;align-items:center;gap:10px}#nav,#power,#testNav{padding:0 14px;min-height:36px}#nav{margin-right:-14px}#language{margin-right:8px}
-header h1{font-size:16px;font-weight:600;flex:1}
+header{display:flex;align-items:center;gap:10px}#nav,#power,#testNav{padding:0 14px;min-height:36px}#nav{margin-right:-14px}header .pick{margin-right:8px}
+#mark{display:flex}header h1{font-size:16px;font-weight:600;flex:1;display:flex;align-items:center;gap:7px}
 #looks button{width:42px;height:32px;min-height:0;display:grid;place-items:center}
 #looks svg{width:19px;height:19px;pointer-events:none;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:opacity .22s}
 #looks svg *{transition:fill .3s,transform .45s cubic-bezier(.3,1.4,.5,1);transform-origin:12px 12px}
@@ -86,7 +100,7 @@ header h1{font-size:16px;font-weight:600;flex:1}
 #looks.moving [aria-pressed=true] svg{opacity:0}#looks.moving .rays{transform:scale(.35) rotate(40deg)!important}
 </style>
 <header>
-  <h1>Cadenza</h1>
+  <h1><span id="mark"></span>Cadenza</h1>
   <select id="language" aria-label="Language"></select>
   <div id="looks" class="track" role="group" aria-label="Theme"><span class="thumb"><i></i></span><button data-look="facade" aria-label="Facade, light" title="Facade"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="body" cx="12" cy="12" r="4.4"/><path class="rays" d="M12 2.4v2M12 19.6v2M2.4 12h2M19.6 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M5.2 18.8l1.4-1.4M17.4 6.6l1.4-1.4"/></svg></button><button data-look="office" aria-label="Office, dusk" title="Office"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="body" d="M7 16.5a5 5 0 0 1 10 0z"/><path d="M2.5 16.5h19M7 20.2h10"/><path class="rays" d="M12 6v2M4.6 9.6l1.4 1.4M19.4 9.6L18 11"/></svg></button><button data-look="signature" aria-label="Signature, midnight" title="Signature"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="body" d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.4 8.4 0 1 0 20 14.4z"/></svg></button></div>
   <button id="power" role="switch"></button>
@@ -117,8 +131,9 @@ header h1{font-size:16px;font-weight:600;flex:1}
 .ranges{display:flex;gap:12px;align-items:center;margin-top:10px}.ranges button{padding:0 17px;min-height:32px}
 #read{flex:1;text-align:right;font-variant-numeric:tabular-nums}
 .figs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 22px;border-top:1px solid var(--ink);margin-top:20px;padding-top:12px}
-.fig b{display:block;font-size:clamp(24px,3.7vw,32px);line-height:1.2;font-weight:300;font-style:normal;white-space:nowrap}
-.fig small{font:15px "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:0}
+.fig b{display:block;font-size:clamp(25px,3.8vw,33px);line-height:1.2;white-space:nowrap}
+#tFigs{grid-template-columns:1fr 1.75fr 1fr 1fr .8fr}
+.fig small{font-size:.72em;margin-left:.04em}
 .fig span{color:var(--soft);font-size:14px;display:block;line-height:1.35}
 #web{margin-top:36px}
 /* a clear pane: nothing but its rim, a bevel and a reflection that follows the pointer */
@@ -128,10 +143,14 @@ header h1{font-size:16px;font-weight:600;flex:1}
 .lens::after{background:radial-gradient(200px 26px at var(--px) -4px,color-mix(in srgb,var(--lit) 22%,transparent),transparent),linear-gradient(112deg,transparent 70%,color-mix(in srgb,var(--lit) 5%,transparent) 71% 75%,transparent 76%,transparent 77.5%,color-mix(in srgb,var(--lit) 4%,transparent) 78% 79%,transparent 80%)}
 .lens:focus-within{box-shadow:inset 0 8px 10px -9px color-mix(in srgb,var(--lit) 75%,transparent),inset 0 -9px 12px -10px var(--glow),0 0 0 1.5px color-mix(in srgb,var(--glow) 60%,transparent),0 0 22px color-mix(in srgb,var(--glow) 24%,transparent),0 10px 28px -14px rgba(0,0,0,.4)}
 .lens:focus-within::before{opacity:1}
+/* over the white light, a smaller one in the color of the glowing point on the graph */
+.spark{position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1.5px;-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.spark{background:radial-gradient(74px 46px at var(--px) 0,color-mix(in srgb,var(--line) 88%,transparent),color-mix(in srgb,var(--line) 46%,transparent) 45%,transparent);opacity:.85}
+.haze{position:absolute;inset:-18px 0;pointer-events:none;z-index:-1;background:radial-gradient(70px 17px at var(--px) 18px,color-mix(in srgb,var(--line) 36%,transparent),color-mix(in srgb,var(--line) 12%,transparent) 50%,transparent)}
 .lens textarea{display:block;width:100%;background:none;border:0;border-radius:inherit;padding:16px 22px;resize:none;outline:0;caret-color:var(--glow);font-size:20px;line-height:1.45}
 #web p{margin-top:10px;font-size:14px;color:var(--soft)}#web a{color:var(--ink);text-underline-offset:4px}
 textarea::placeholder{color:var(--soft);opacity:1}
-@media(max-width:560px){header{gap:0 4px;flex-wrap:wrap}header h1{flex:1 0 20%}header #nav,header #power,header #testNav{padding:0 9px}#nav{margin-right:-9px}#looks{order:4}#language{order:5;margin:0 0 0 auto}.lead{grid-template-columns:1fr;gap:16px}  .figs{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}.ranges{flex-wrap:wrap}#read{flex-basis:100%;text-align:left;order:3;min-height:24px}}
+@media(max-width:560px){header{gap:0 4px;flex-wrap:wrap}header h1{flex:1 0 20%}header #nav,header #power,header #testNav{padding:0 9px}#nav{margin-right:-9px}#looks{order:4}header .pick{order:5;margin:0 0 0 auto}.lead{grid-template-columns:1fr;gap:16px}  .figs,#tFigs{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}.ranges{flex-wrap:wrap}#read{flex-basis:100%;text-align:left;order:3;min-height:24px}}
 </style>
 <section id="home">
   <div class="lead">
@@ -149,9 +168,9 @@ textarea::placeholder{color:var(--soft);opacity:1}
 
 <style>
 #settings,#test{padding-top:clamp(24px,5vw,48px)}
-#settings dl>div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:6px 28px;border-top:1px solid var(--rule);padding:16px 0}
-#settings dl>div:first-child{border-top-color:var(--ink)}
-dt{font-weight:600;padding-top:6px}
+.rows>div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:6px 28px;border-top:1px solid var(--rule);padding:16px 0}
+.rows>div:first-child{border-top-color:var(--ink)}
+dt{font-weight:600;padding-top:6px;display:flex;gap:9px;align-items:flex-start}dt .mark{width:18px;height:18px;margin-top:3px;order:1}
 dd label,dd .row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:36px}
 dd label{flex-wrap:nowrap}dd label input{flex:none}
 dd .acts{margin:8px 0 10px}
@@ -162,23 +181,26 @@ dd .acts{margin:8px 0 10px}
 #colors input[type=color]::-webkit-color-swatch-wrapper{padding:0}#colors input[type=color]::-webkit-color-swatch{border:0}
 dd p.plain{font-size:16px;color:var(--ink);margin-top:6px}.link{min-height:0;text-decoration:underline;text-underline-offset:4px}
 dd p{font-size:14px;color:var(--soft);margin-top:4px;max-width:36em}
-@media(max-width:560px){#settings dl>div{grid-template-columns:1fr}}
+@media(max-width:560px){.rows>div{grid-template-columns:1fr}}
 </style>
 <section id="settings" hidden>
-  <dl>
+  <dl class="rows">
     <div><dt>What it counts</dt><dd>
       <p class="plain">Raw speed. Cadenza hears that a key went down, not whether it was the right one, so typos you leave in count too. For accuracy, <button class="link" id="toTest">take a typing test</button>.</p></dd></div>
-    <div><dt>Pauses</dt><dd>
+    <div><dt><span data-mark="caesura"></span>Pauses</dt><dd>
       <label><input type="radio" name="limit" id="learns"> <span id="learned"></span></label>
       <label><input type="radio" name="limit" id="fixed"> Fixed at <input type="number" id="limit" min="0.1" max="3" step="0.05" aria-label="Pause limit in seconds"> seconds</label>
       <p>A longer pause than this ends a segment, and the pause itself is never counted.</p></dd></div>
     <div><dt>Segments</dt><dd>
       <div class="row">Count <select id="minimum" aria-label="Which segments count"></select></div>
       <p>Applies to your whole history, so you can switch back and forth.</p></dd></div>
-    <div><dt id="startLabel">Starting point</dt><dd>
-      <div class="row"><input type="number" id="base" min="1" max="300" step="1" aria-label="Starting speed in raw words per minute"> raw words per minute</div>
+    <div><dt><span data-mark="downbeat"></span>Starting point</dt><dd>
+      <div class="row"><input type="number" id="base" min="1" max="300" step="1" aria-label="Starting speed in raw words per minute"> <span id="baseIn"></span></div>
       <div class="acts"><button class="act small" data-test="30">30-second test</button><button class="act small" data-test="60">60-second test</button></div>
       <p id="baseNote"></p></dd></div>
+    <div><dt><span data-mark="swing"></span>Typing test</dt><dd>
+      <p class="plain" id="testNote"></p>
+      <div class="acts"><button class="act small" id="toTune"><i class="sf" style="--m:var(--sf-options)"></i>Test options</button></div></dd></div>
     <div><dt>Theme</dt><dd>
       <div class="row"><select id="theme" aria-label="Theme"><option value="facade">Facade, light</option><option value="office">Office, dark</option><option value="signature">Signature, midnight</option><option value="auto">Match the system</option><option value="custom">Custom colors</option></select></div>
       <div id="colors" hidden></div><p id="themeNote"></p></dd></div>
@@ -199,25 +221,81 @@ dd p{font-size:14px;color:var(--soft);margin-top:4px;max-width:36em}
 </section>
 
 <style>
-#passage{font-size:clamp(20px,3vw,25px);line-height:1.6;height:8em;overflow:hidden;color:var(--soft);margin-bottom:20px}
-#passage .ok{color:var(--ink)}#passage .no{color:var(--bad);text-decoration:underline}
-#lengths{margin:0 0 22px}
-#clock{font-size:clamp(60px,11vw,96px);margin-bottom:16px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;transition:opacity .3s}.bar .track button,.rows .track button{padding:0 15px;min-height:32px;white-space:nowrap}
+.bar .acts{margin-left:auto}#test .bar .acts{margin-top:0}
+.running .bar{opacity:0;pointer-events:none}
+#time{display:flex;align-items:center;gap:14px;margin:34px 0 16px}#time .mark{width:34px;height:34px}
+#clock{font-size:54px;line-height:1;margin:0}
+/* the needle swings once a second while the clock runs */
+.running #time .mark rect{animation:swing 2s cubic-bezier(.45,0,.55,1) infinite;transform-origin:0 0}
+.running #time .mark rect:nth-child(1){animation-delay:.22s}.running #time .mark rect:nth-child(2){animation-delay:.11s}
+@keyframes swing{0%,100%{transform:translateY(.6px) rotate(-25deg)}50%{transform:translateY(.6px) rotate(25deg)}}
+#stage,#preview{padding:20px 26px}
+.view{position:relative;height:6.8em;overflow:hidden;font-size:clamp(20px,3vw,25px);line-height:1.7;margin:0 -6px;transition:opacity .25s}
+.view p{position:relative;color:var(--soft);padding:0 6px;overflow-wrap:break-word}
+.view.smooth p{transition:transform .22s ease-out}
+.view[data-face=serif]{font-family:"Cadenza Serif","Noto Serif",serif;font-style:italic;font-size:clamp(23px,3.4vw,29px)}
+.view[data-face=mono]{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:clamp(18px,2.7vw,22px);line-height:1.8}
+.view .ok{color:var(--ink)}.view .no{color:var(--bad);text-decoration:underline;text-underline-offset:4px}
+.view .sp{position:relative}.view[data-spaces=bullet] .sp::after{content:"·"}.view[data-spaces=bar] .sp::after{content:"";position:absolute;left:10%;right:10%;bottom:.05em;height:.16em;border:1.25px solid;border-top:0;opacity:.6}
+.view[data-spaces=bullet] .sp::after{position:absolute;inset:0;text-align:center;opacity:.75}
+.caret{position:absolute;left:0;top:0;pointer-events:none;border-radius:3px;z-index:-1;color:var(--num)}
+.view p{z-index:0}.smooth .caret{transition:transform .11s ease-out,width .11s ease-out}
+[data-cursor=block] .caret{background:color-mix(in srgb,currentColor 34%,transparent);box-shadow:0 0 12px -2px color-mix(in srgb,currentColor 45%,transparent)}
+[data-cursor=box] .caret{border:1.5px solid}
+[data-cursor=line] .caret{background:linear-gradient(currentColor 0 0) 0/2px 100% no-repeat;margin-left:-1px;border-radius:0}
+[data-cursor=underline] .caret{background:linear-gradient(currentColor 0 0) 0 100%/100% 2.5px no-repeat;border-radius:0}
+#entry{position:absolute;inset:0;height:100%;opacity:0;cursor:text}
+.ime #entry{position:static;height:auto;opacity:1;padding:12px 0 0;border-top:1px solid var(--rule);border-radius:0;margin-top:14px}
+#stage:not(:focus-within) .view{opacity:.55}#stage:not(:focus-within) .caret{opacity:0}
+#hint{margin-top:12px;font-size:14px;min-height:21px;color:var(--soft)}
+#tune .lens{margin-bottom:26px}#tune .view{height:1.8em;white-space:nowrap;-webkit-mask:linear-gradient(90deg,#000 86%,transparent);mask:linear-gradient(90deg,#000 86%,transparent)}#textNote:empty{display:none}#tune .rows .track{max-width:100%;overflow-x:auto;scrollbar-width:none}
+#tune .rows>div>dd{display:grid;gap:6px}#tune .slide{display:flex;align-items:center;gap:6px 16px;min-height:36px;flex-wrap:wrap}#tune .slide>span:first-child{width:10.5em}
+#tune .rows p{margin-top:0}#tune h3{font-size:inherit;margin:0}
 .sheet{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,44px);align-items:center}
 .heads b{display:block;font-size:clamp(64px,11vw,100px);line-height:.95}.heads span{color:var(--num);font-size:16px}.heads div+div{margin-top:18px}
 #tChart{display:block;width:100%;height:clamp(200px,32vw,260px);overflow:visible;touch-action:pan-y}
 #tChart text{font-size:13px;fill:var(--soft);font-variant-numeric:tabular-nums}
 #tRead{min-height:24px;text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
 #result{margin-top:18px;color:var(--soft);max-width:44em}
-@media(max-width:560px){.sheet{grid-template-columns:1fr}.heads{display:flex;gap:36px}.heads div+div{margin:0}}
+@media(max-width:560px){.sheet{grid-template-columns:1fr}.heads{display:flex;gap:36px}.heads div+div{margin:0}.bar .acts{margin-left:0}#stage,#preview{padding:16px 18px}#time{margin-top:24px}}
 #test .acts{margin-top:20px}
 </style>
 <section id="test" hidden>
   <div id="trial">
-    <div class="ranges" id="lengths"><div class="track" role="group" aria-label="Test length"><span class="thumb"><i></i></span><button data-test="15">15 s</button><button data-test="30">30 s</button><button data-test="60">60 s</button></div></div>
-    <div class="big" id="clock"></div>
-    <p id="passage"></p>
-    <div class="lens"><textarea id="entry" rows="2" aria-label="Type the passage here" placeholder="The clock starts with your first key." spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea></div>
+    <div class="bar">
+      <div class="track" id="lengths" role="group" aria-label="Test length"><span class="thumb"></span><button data-test="15">15 s</button><button data-test="30">30 s</button><button data-test="60">60 s</button></div>
+      <div class="track" data-seg="kind" role="group" aria-label="What to type"></div>
+      <div class="acts"><button class="act small" id="fresh"><i class="sf" style="--m:var(--sf-new)"></i>New text</button><button class="act small" id="tuneNav"><i class="sf" style="--m:var(--sf-options)"></i>Options</button></div>
+    </div>
+    <div id="time"><span data-mark="swing"></span><b class="big" id="clock"></b></div>
+    <div class="lens" id="stage"><div class="view" id="window"><p id="passage"></p></div><textarea id="entry" rows="2" aria-label="Type the passage here" aria-describedby="passage" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea></div>
+    <p id="hint"></p>
+  </div>
+  <div id="tune" hidden>
+    <div class="lens" id="preview" aria-hidden="true"><div class="view"><p id="example"></p></div></div>
+    <dl class="rows">
+      <div><dt>Text</dt><dd>
+        <div><div class="track" data-seg="kind" role="group" aria-label="What to type"></div></div>
+        <div id="wordsOf"><div class="track" data-seg="words" role="group" aria-label="Which words"></div></div>
+        <label class="slide" id="repeatRow"><span>Repeat each word</span><input type="range" id="o-repeats" min="1" max="5"><b class="val"></b></label>
+        <label class="slide" id="capsRow"><span>Capital letters</span><input type="range" id="o-caps" max="100" step="5"><b class="val"></b></label>
+        <label class="slide"><span>Punctuation</span><input type="range" id="o-marks" max="100" step="5"><b class="val"></b></label>
+        <label class="slide" id="numbersRow"><span>Numbers</span><input type="range" id="o-numbers" max="100" step="5"><b class="val"></b></label>
+        <p id="textNote"></p></dd></div>
+      <div><dt>Cursor</dt><dd>
+        <div><div class="track" data-seg="cursor" role="group" aria-label="Cursor shape"></div></div>
+        <div><div class="track" data-seg="move" role="group" aria-label="Cursor movement"></div></div></dd></div>
+      <div><dt>Letters</dt><dd>
+        <div><div class="track" data-seg="face" role="group" aria-label="Typeface"></div></div>
+        <div class="slide"><span>Mark spaces with</span><div class="track" data-seg="spaces" role="group" aria-label="Mark spaces with"></div></div></dd></div>
+      <div><dt>Sound</dt><dd>
+        <div><div class="track" data-seg="sounds" role="group" aria-label="Play sounds"></div></div>
+        <div id="toneRow"><div class="track" data-seg="tone" role="group" aria-label="Sound"></div></div>
+        <label class="slide" id="volumeRow"><span>Volume</span><input type="range" id="o-volume" max="100" step="5"><b class="val"></b></label>
+        <div class="acts" id="hearRow"><button class="act small" id="hear"><i class="sf" style="--m:var(--sf-sound)"></i>Hear it</button></div></dd></div>
+    </dl>
+    <div class="acts"><button class="act main" id="begin">Start the test</button><button class="act" id="reset">Reset options</button></div>
   </div>
   <div id="score" hidden>
     <div class="sheet">
@@ -227,7 +305,7 @@ dd p{font-size:14px;color:var(--soft);margin-top:4px;max-width:36em}
     <div class="figs" id="tFigs"></div>
     <p id="result" role="status"></p>
   </div>
-  <div class="acts"><button class="act main" id="keep" hidden>Use as starting point</button><button class="act" id="again" hidden>Try again</button><button class="act" id="leave">Cancel</button></div>
+  <div class="acts" id="testActs"><button class="act main" id="keep" hidden>Use as starting point</button><button class="act" id="again" hidden>Try again</button><button class="act" id="leave">Cancel</button></div>
 </section>
 </main>
 
@@ -237,7 +315,7 @@ dd p{font-size:14px;color:var(--soft);margin-top:4px;max-width:36em}
 const EDGES=[0,1,2,3,5,10,20,30], START=.5;
 const tally=()=>({characters:0,seconds:0,segments:0,keys:0,deletions:0}), bands=()=>EDGES.map(tally);
 const blankLanguage=()=>({baseline:null,rhythm:Array(64).fill(0),days:{}});
-const blank=()=>({version:1,settings:{learns:true,limit:START,minimum:0,language:'auto',menuBar:true,dock:false,menuShows:'pace',menuFont:'serif',theme:'signature',colors:{},ground:'#070725'},languages:{}});
+const blank=()=>({version:1,settings:{learns:true,limit:START,minimum:0,language:'auto',menuBar:true,dock:false,menuShows:'pace',menuFont:'serif',theme:'signature',colors:{},ground:'#070725',test:{}},languages:{}});
 const sum=(list,min)=>{const o=tally();for(const b of list)b?.forEach((t,i)=>{if(EDGES[i]>=min)for(const k in o)o[k]+=t[k]||0});return o};
 const speed=t=>t.seconds>0?t.characters/5/(t.seconds/60):null;
 
@@ -281,7 +359,7 @@ function kindOf(e){
 }
 
 /* ---------- state ---------- */
-const $=id=>document.getElementById(id), mac=window.webkit?.messageHandlers?.cadenza;
+const $=id=>document.getElementById(id), root=document.documentElement, mac=window.webkit?.messageHandlers?.cadenza;
 const tell=m=>mac.postMessage(m);
 const pad2=n=>String(n).padStart(2,'0'), dayKey=(d=new Date())=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
 const daysAgo=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return d};
@@ -331,15 +409,27 @@ function slide(track){
   if(!was||+was===x){requestAnimationFrame(()=>track.classList.add('ready'));return}
   if(calm.matches)return;
   lens.animate({scale:['1 1','1.1 .94','1 1']},{duration:520,easing:'ease-in-out'});
-  if(track.id!=='looks')return;
+  if(track.id!=='looks')return;track.dataset.to=on.dataset.look;
   track.classList.add('moving');clearTimeout(track.timer);track.timer=setTimeout(()=>track.classList.remove('moving'),330);
   lens.firstElementChild.animate({opacity:[0,1,1,0],transform:['scale(.6)','scale(1)','scale(1)','scale(1.25)']},{duration:500,easing:'ease-in-out'});
 }
-new ResizeObserver(list=>list.forEach(e=>{e.target.classList.remove('ready');e.target.firstElementChild.dataset.x='';slide(e.target)})).observe($('looks'));
-for(const t of[$('rangeTrack'),$('lengths').firstElementChild])new ResizeObserver(()=>{t.classList.remove('ready');t.firstElementChild.dataset.x='';slide(t)}).observe(t);
+const CHOICES={kind:{sentences:'Sentences',words:'Words'},words:{common:'Common',rare:'Less common',both:'Both'},cursor:{block:'Block',box:'Box',line:'Line',underline:'Underline'},move:{smooth:'Smooth',jump:'Jumping'},face:{sans:'Helvetica',serif:'Noto Serif',mono:'SF Mono'},spaces:{none:'Nothing',bullet:'Bullet',bar:'Bar'},sounds:{none:'Off',errors:'Errors',keys:'Keys',all:'Both'},tone:{felt:'Felt',wood:'Woodblock',glass:'Glass'}};
+document.querySelectorAll('[data-seg]').forEach(t=>{const k=t.dataset.seg;t.innerHTML='<span class="thumb"></span>'+Object.entries(CHOICES[k]).map(([v,n])=>`<button data-v="${v}">${n}</button>`).join('');t.onclick=e=>{if(e.target.dataset.v)choose({[k]:e.target.dataset.v})}});
+const settleLens=new ResizeObserver(list=>list.forEach(e=>{e.target.classList.remove('ready');e.target.firstElementChild.dataset.x='';slide(e.target)}));
+document.querySelectorAll('.track').forEach(t=>settleLens.observe(t));
+
+/* ---------- marks and symbols ---------- */
+/* Each mark is a few bars: width, height, x, y, lean, hangs from its foot, strength. The last one leads. Mark.swift has the same table. */
+const MARKS={downbeat:[[.45,.2,-.46,-.45,0],[.37,.2,.5,-.45,0],[.29,1.12,-.03,-.54,-17,1]],caesura:[[.31,1.12,-.29,0,0],[.31,1.12,.15,-.56,-19,1]],swing:[[.3,1.2,0,-.6,25,1,.3],[.3,1.2,0,-.6,3,1,.55],[.3,1.2,0,-.6,-19,1]]};
+const markOf=n=>`<svg class="mark" viewBox="-.75 -.75 1.5 1.5" aria-hidden="true">${MARKS[n].map(([w,h,x,y,a,foot,o=1],i,l)=>`<rect${i===l.length-1||n==='swing'?' class="lead-bar"':''} x="${-w/2}" y="${foot?-h:-h/2}" width="${w}" height="${h}" rx=".05" opacity="${o}" transform="translate(${x} ${-y}) rotate(${-a})"/>`).join('')}</svg>`;
+document.querySelectorAll('[data-mark]').forEach(e=>e.outerHTML=markOf(e.dataset.mark));
+document.querySelectorAll('select').forEach(e=>{const w=document.createElement('span');w.className='pick';e.replaceWith(w);w.append(e)});
+/* The Mac app sends Apple's own SF Symbols. Their license keeps them on Apple's platforms, so a browser gets these plain strokes. */
+function symbols(m){for(const k in m)root.style.setProperty('--sf-'+k,`url("${m[k]}")`)}
+const stroke=d=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`);
 
 /* ---------- themes ---------- */
-const PARTS={bg:'Background',ink:'Text',num:'Main number',line:'Graph and accents'},root=document.documentElement;
+const PARTS={bg:'Background',ink:'Text',num:'Main number',line:'Graph and accents'};
 const HEX=/^#[0-9a-f]{6}$/i,night=matchMedia('(prefers-color-scheme: dark)');
 const lum=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
 const contrast=(a,b)=>{const[x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return(x+.05)/(y+.05)};
@@ -360,6 +450,7 @@ $('colors').innerHTML=Object.entries(PARTS).map(([k,t])=>`<label><span>${t}</spa
 $('colors').addEventListener('input',e=>{const k=e.target.id.slice(2);let v=e.target.value.trim();if(v&&v[0]!=='#')v='#'+v;if(!HEX.test(v))return;rec.settings.colors={...paletteNow(),[k]:v.toLowerCase()};set('theme','custom')});
 $('colors').addEventListener('focusout',()=>setTimeout(draw));
 night.addEventListener('change',()=>draw());
+if(!mac)symbols({chevron:stroke('M7 9.5l5-5 5 5M7 14.5l5 5 5-5'),options:stroke('M3 6h9M18 6h3M3 12h3M12 12h9M3 18h11M20 18h1M15 4v4M9 10v4M17 16v4'),new:stroke('M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5'),sound:stroke('M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.5 4.5 0 0 1 0 6M18.5 6a8.5 8.5 0 0 1 0 12')});
 
 /* ---------- drawing ---------- */
 function points(){
@@ -402,15 +493,19 @@ chart.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(!d||!plot?.on.
 const opt=(v,t,sel)=>`<option value="${v}"${v===sel?' selected':''}>${t}</option>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const COMMON=['en','de','es','fr','zh-Hant','ja','ko'];
+/* counting, paused, or in a test */
+const markNow=()=>view==='test'?'swing':now.running?'downbeat':'caesura';
 function draw(){
   dress();const s=rec.settings,l=lang(),c=code(),blocked=mac&&!now.permission;
   $('permission').hidden=!blocked||view!=='home';$('home').hidden=blocked||view!=='home';$('settings').hidden=view!=='settings';$('test').hidden=view!=='test';
   $('nav').textContent=view==='home'?'Settings':'Done';
+  const m=markNow();if($('mark').dataset.is!==m){$('mark').dataset.is=m;$('mark').innerHTML=markOf(m)}
   $('power').hidden=blocked;$('power').textContent=now.running?'Counting':'Paused';$('power').setAttribute('aria-checked',now.running);$('power').setAttribute('aria-label',now.running?'Counting, press to pause':'Paused, press to count');
   const seen=[...new Set([...Object.keys(rec.languages),c])].sort();
   if(document.activeElement!==$('language'))$('language').innerHTML=(mac?seen:[...new Set([...COMMON,...seen])]).map(k=>opt(esc(k),esc(nameOf(k)),c)).join('');
   if(view==='home'&&!blocked)drawHome(l,s);
   if(view==='settings')drawSettings(l,s,c);
+  if(view==='test'&&!$('tune').hidden)drawTune();
   tellToolbar();
 }
 function drawHome(l,s){
@@ -434,13 +529,14 @@ function drawSettings(l,s,c){
   const n=(l.rhythm||[]).reduce((a,b)=>a+b,0);
   $('learned').textContent=`Learned from my typing, now ${learnedLimit(l.rhythm).toFixed(2)} seconds`+(n<1000?' (still learning)':'');
   if($('minimum')!==el)$('minimum').innerHTML=EDGES.map(e=>opt(String(e),e?`only segments longer than ${e} second${e>1?'s':''}`:'every segment',String(s.minimum))).join('');
-  $('startLabel').textContent='Starting point, '+nameOf(c);
+  $('baseIn').textContent='raw words per minute in '+nameOf(c);
   put('base',l.baseline?Math.round(l.baseline.wpm):'');
   $('baseNote').textContent=l.baseline?`${l.baseline.source==='test'?'From a test on':'Entered on'} ${fmtDay(l.baseline.date,{month:'long',day:'numeric',year:'numeric'})}.`:'Enter a speed you already know, or take a test.';
   if($('countAs')!==el)$('countAs').innerHTML=opt('auto',mac?'the keyboard’s input source':'the language chosen above',s.language)+[...new Set([...COMMON,...Object.keys(rec.languages)])].map(k=>opt(esc(k),esc(nameOf(k)),s.language)).join('');
   $('theme').value=s.theme||'signature';$('colors').hidden=s.theme!=='custom';
   const p=paletteNow();for(const k in PARTS){put('c-'+k,p[k]);put('h-'+k,p[k])}
   const weak=Object.keys(PARTS).filter(k=>k!=='bg'&&contrast(p[k],p.bg)<(k==='ink'?4.5:3)).map(k=>PARTS[k].toLowerCase());
+  const o=options();$('testNote').textContent=`${o.kind==='words'?CHOICES.words[o.words]+' words':'Sentences'}, ${o.cursor} cursor, a new text every time.`;
   $('themeNote').textContent=s.theme==='custom'&&weak.length?`Hard to read on this background: ${weak.join(', ')}.`:s.theme==='auto'?'Facade by day, Signature by night.':'';
   $('mac').hidden=$('reveal').hidden=!mac;
   if(mac){for(const k of['menuBar','dock'])$(k).checked=s[k];$('login').checked=now.login;$('menuShows').value=s.menuShows;$('menuFont').value=s.menuFont||'serif'}
@@ -470,14 +566,15 @@ window.cadenza={receive(m){rec=m.record;now=m.now;root.style.setProperty('--top'
 
 /* On the Mac these controls live in the window's toolbar, in the system's own Liquid Glass. */
 let told='';
-function tellToolbar(){if(!mac)return;const v={do:'view',view,range,look:rec.settings.theme||'signature'},k=JSON.stringify(v);if(k!==told){told=k;tell(v)}}
+function tellToolbar(){if(!mac)return;const p=paletteNow(),v={do:'view',view,range,look:rec.settings.theme||'signature',mark:markNow(),lead:p.num,rest:p.line},k=JSON.stringify(v);if(k!==told){told=k;tell(v)}}
 Object.assign(window.cadenza,{
   range(r){range=r;$('read').textContent='';view==='home'?draw():go('home')},
   look:setTheme,
   settings(){$('nav').click()},
-  test(){openTest()}
+  test(){openTest()},
+  symbols
 });
-if(mac){root.classList.add('mac');$('ranges').prepend($('language'))}
+if(mac){root.classList.add('mac');$('ranges').prepend($('language').parentNode)}
 
 /* ---------- typing in the page (web only) ---------- */
 const live=new Engine(START);
@@ -499,16 +596,62 @@ if(!mac){
   });
 }
 
-document.querySelectorAll('.lens').forEach(l=>l.addEventListener('pointermove',e=>{const b=l.getBoundingClientRect();l.style.setProperty('--px',(e.clientX-b.left)/b.width*100+'%')}));
+document.querySelectorAll('.lens').forEach(l=>{l.insertAdjacentHTML('beforeend','<span class="spark"></span><span class="haze"></span>');l.addEventListener('pointermove',e=>{const b=l.getBoundingClientRect(),at=(e.clientX-b.left)/b.width;l.style.setProperty('--px',at*100+'%')})});
 
 /* ---------- starting test ---------- */
-const TEXT={
-en:"The orchestra stops, and for a minute the soloist is alone. There is no conductor to follow and nobody to hide behind. She plays what her hands have practised for years, a little faster than she planned, and the hall leans forward to listen. A good cadenza sounds invented on the spot. It never is. Every run was slow once, then even, then quick, and only after that did it start to sound like freedom. When the last note lands, the others lift their bows and come back in as if nothing had happened. ",
-de:"Das Orchester verstummt, und eine Minute lang ist die Solistin allein. Kein Dirigent gibt den Takt vor, niemand spielt mit. Sie spielt, was ihre Hände seit Jahren üben, etwas schneller als geplant, und der Saal beugt sich vor. Eine gute Kadenz klingt wie gerade erfunden. Das ist sie nie. Jeder Lauf war einmal langsam, dann gleichmäßig, dann schnell, und erst danach klang er nach Freiheit. Nach dem letzten Ton heben die anderen ihre Bögen und setzen wieder ein, als wäre nichts gewesen. ",
-es:"La orquesta calla y durante un minuto la solista se queda sola. No hay director que marque el compás ni nadie que la acompañe. Toca lo que sus manos llevan años practicando, un poco más rápido de lo previsto, y la sala se inclina para escuchar. Una buena cadencia parece inventada en el momento. Nunca lo es. Cada pasaje fue lento, luego parejo, luego veloz, y solo entonces empezó a sonar a libertad. Con la última nota, los demás levantan el arco y vuelven a entrar como si nada. ",
-fr:"L’orchestre se tait et, pendant une minute, la soliste reste seule. Aucun chef ne bat la mesure, personne ne joue avec elle. Elle joue ce que ses mains répètent depuis des années, un peu plus vite que prévu, et la salle se penche pour écouter. Une bonne cadence semble inventée sur le moment. Elle ne l’est jamais. Chaque trait a été lent, puis régulier, puis rapide, et alors seulement il a sonné comme la liberté. Après la dernière note, les autres lèvent leur archet et reprennent. ",
-"zh-Hant":"樂團靜了下來，接下來的一分鐘，舞台上只剩獨奏者一個人。沒有指揮替她數拍子，也沒有人能讓她躲在身後。她彈的是雙手練了好多年的段落，比原先計畫的稍快一些，全場的聽眾都不自覺地往前傾。好的華彩樂段聽起來像是當場即興，其實從來不是。每一串音都曾經很慢，後來平均，再後來才快，最後才聽得出自由。最後一個音落下，其他人舉起琴弓，若無其事地接了回來。"};
+/* Original sentences and everyday words. A test draws from these at random. */
+const TEXTS={
+en:{say:`The orchestra stops, and for a minute the soloist is alone.|A good cadenza sounds invented on the spot. It never is.|She plays what her hands have practised for years, a little faster than she planned.|Every run was slow once, then even, then quick.|The last train leaves at midnight, so nobody stays for the second encore.|He folded the map the wrong way and drove north by the sun.|Rain on a glass roof is the only metronome that never keeps time.|Leave the window open; the room has been thinking too loudly.|The engine idles low, like something large pretending to be asleep.|Nobody remembers who moved first, only that the rook was gone.|Write the letter tonight, and decide tomorrow whether to send it.|The lift opened on the wrong floor, and the view was better there.|A quiet week is still a week, and the garden knew it.|They polished the brass until the ceiling could see itself.|If the coffee is cold, the meeting was too long.|Two streets away, someone was learning the same four chords.|The tailor took one look, pinned the sleeve, and said nothing.|Good tools disappear in the hand; bad ones ask for attention.|By the time the lights changed, she had already chosen the other road.|The harbour smells of rope, diesel and very early mornings.|Count the steps going up, and you will forget them coming down.|He kept the receipt, the ribbon and the smaller of the two boxes.|An empty stage is louder than most people expect.|The bridge hums when the wind comes from the west.|Ask a simple question, then wait longer than is comfortable.|The clock in the hall runs fast, so everyone in the house is early.|There were three keys on the ring, and none of them fit.|Snow fell all night, and in the morning the city spoke softly.|The first draft is a map of everything you did not mean.|She read the last page first, then went back to see if it was fair.|Some doors are heavy only until you lean on them.|The pilot spoke as if turbulence were a matter of taste.|It took him a year to build the boat, and a day to name it.|The museum closes at six, but the statues seem to know it by five.|Practise slowly, and the fast version arrives without asking.|A spare button lives in every coat, and no one ever finds it in time.|The bakery sells out by nine, which is why she is there at eight.|Turn the page; the argument gets better.|He measured twice, cut once, and still blamed the wood.|When the last note lands, the others lift their bows and come back in.`,
+common:`the and you that was for are with his they this have from one had word but not what all were when your can said there use each which she how their will other about out many then them these some her would make like him into time has look two more write see number way could people than first water been call who its now find long down day did get come made may part over new sound take only little work know place year live back give most very after thing our just name good sentence man think say great where help through much before line right too mean old any same tell boy follow came want show also around form three small set put end does another well large must big even such because turn here why ask went men read need land different home move try kind hand picture again change off play spell air away house point page letter mother answer found study still learn should world`,
+rare:`amber anchor antique archive bamboo basalt beacon bracket bronze cadence canvas carbon cascade cedar chapel cinnamon citadel cobalt compass copper corridor cosmic crescent crystal decipher deliberate delta diagram dormant drizzle eclipse elegant ember emerald envelope epilogue fabric falcon feather filament flannel fragment furnace gallery garnet geometry glacier gravity harbour hazel horizon hydraulic indigo ingenious intricate ivory jasmine jigsaw juniper kernel kinetic lacquer lantern lattice lavender linen lucid magnet marble meadow meridian midnight mosaic nebula neuron nimble nocturne nutmeg oblique obsidian opaque orchard overture parchment pendulum phantom pigment plaster plateau platinum prism quarry quartz quiver ravine relic resonance rhubarb ripple saffron sapphire satellite scaffold sculpture sequence signal silhouette sonata spectrum spiral sterling summit symmetry synapse tangent tapestry telescope thimble thunder timber topaz trellis tundra turbine twilight umbrella vault velvet vertigo vessel vintage voltage walnut weather whisper willow wrought zenith zephyr`},
+de:{say:`Das Orchester verstummt, und eine Minute lang ist die Solistin allein.|Eine gute Kadenz klingt wie gerade erfunden. Das ist sie nie.|Jeder Lauf war einmal langsam, dann gleichmäßig, dann schnell.|Der letzte Zug fährt um Mitternacht, also bleibt niemand für die Zugabe.|Er faltete die Karte falsch und fuhr nach der Sonne.|Lass das Fenster offen, der Raum denkt zu laut.|Der Motor läuft ruhig, als würde etwas Großes nur so tun, als ob es schläft.|Niemand weiß, wer zuerst gezogen hat, nur der Turm war weg.|Schreib den Brief heute und entscheide morgen, ob du ihn abschickst.|Der Aufzug hielt im falschen Stockwerk, und dort war die Aussicht besser.|Wenn der Kaffee kalt ist, war die Sitzung zu lang.|Zwei Straßen weiter lernte jemand dieselben vier Akkorde.|Gutes Werkzeug verschwindet in der Hand, schlechtes will beachtet werden.|Der Hafen riecht nach Seil, Diesel und sehr frühen Morgen.|Er behielt die Quittung, das Band und die kleinere der beiden Schachteln.|Eine leere Bühne ist lauter, als die meisten erwarten.|Die Brücke summt, wenn der Wind von Westen kommt.|Stell eine einfache Frage und warte länger, als es angenehm ist.|Die Uhr im Flur geht vor, darum ist hier jeder zu früh.|Drei Schlüssel hingen am Ring, und keiner passte.|Es schneite die ganze Nacht, und am Morgen sprach die Stadt leiser.|Manche Türen sind nur schwer, bis man sich dagegen lehnt.|Übe langsam, dann kommt die schnelle Fassung von selbst.|Er maß zweimal, schnitt einmal und gab trotzdem dem Holz die Schuld.`,
+common:`der die und in den von zu das mit sich des auf für ist im dem nicht ein eine als auch es an werden aus er hat dass sie nach wird bei einer um am sind noch wie einem über einen so zum war haben nur oder aber vor zur bis mehr durch man sein wurde wenn können alle Zeit Jahr Tag Haus Welt Leben Hand Wasser Stadt Mensch gut neu groß klein lang kurz alt jung gehen sehen machen sagen geben kommen wissen finden bleiben stehen lassen denken nehmen heute immer wieder schon hier dort dann jetzt viel wenig unter ohne gegen zwischen Weg Seite Frage Wort`,
+rare:`Anker Archiv Bernstein Birke Blitz Bronze Dämmerung Diagramm Eisvogel Entwurf Faden Falke Feder Firnis Funke Galerie Geflecht Gewölbe Glocke Granit Hafen Horizont Ingwer Kachel Kadenz Karamell Kobalt Kompass Kristall Kupfer Lavendel Laterne Leinwand Lötkolben Magnet Marmor Messing Mitternacht Mosaik Nadel Nebel Nelke Obsidian Partitur Pendel Pergament Pinsel Platin Quarz Rahmen Rauch Resonanz Safran Samt Saphir Schatten Schwelle Seide Silber Skizze Spirale Strömung Synapse Takt Teleskop Turbine Uhrwerk Vorhang Wacholder Walnuss Wendeltreppe Werkbank Zeiger Zimt Zirkel Zylinder flüchtig gediegen hauchdünn kühn lautlos schimmernd zögernd`},
+es:{say:`La orquesta calla y durante un minuto la solista se queda sola.|Una buena cadencia parece inventada en el momento. Nunca lo es.|Cada pasaje fue lento, luego parejo, luego veloz.|El último tren sale a medianoche, así que nadie espera el segundo bis.|Dobló mal el mapa y condujo hacia el norte guiado por el sol.|Deja la ventana abierta, la habitación piensa demasiado alto.|El motor suena bajo, como algo enorme que finge dormir.|Nadie recuerda quién movió primero, solo que la torre ya no estaba.|Escribe la carta esta noche y decide mañana si la envías.|El ascensor se abrió en otra planta, y allí la vista era mejor.|Si el café está frío, la reunión fue demasiado larga.|A dos calles, alguien aprendía los mismos cuatro acordes.|Las buenas herramientas desaparecen en la mano.|El puerto huele a cuerda, a gasóleo y a madrugada.|Guardó el recibo, la cinta y la más pequeña de las dos cajas.|Un escenario vacío suena más fuerte de lo que se espera.|El puente zumba cuando el viento viene del oeste.|Haz una pregunta sencilla y espera más de lo cómodo.|El reloj del pasillo adelanta, por eso aquí todos llegan pronto.|Había tres llaves en el llavero y ninguna abría.|Nevó toda la noche, y por la mañana la ciudad hablaba bajito.|Algunas puertas pesan solo hasta que te apoyas en ellas.|Practica despacio y la versión rápida llegará sola.|Midió dos veces, cortó una y aun así culpó a la madera.`,
+common:`de la que el en y a los se del las un por con no una su para es al lo como más o pero sus le ha me si sin sobre este ya entre cuando todo esta ser son dos también fue había era muy años hasta desde está mi porque qué solo han yo hay vez puede todos así nos ni parte tiene él uno donde bien tiempo mismo ese ahora cada vida otro después te otros aunque esa eso hace otra gobierno tan durante siempre día tanto ella tres sí dijo sido gran país según menos mundo año antes estado casa nada trabajo mano agua noche ciudad`,
+rare:`acorde almendra ámbar ancla archivo azafrán bisagra brújula bronce cadencia canela cobalto cobre crepúsculo cristal cúpula destello diagrama eclipse esmeralda espiral estuario farol fragmento fuselaje galería glaciar granito horizonte huella índigo jazmín lacado lavanda lienzo linterna madreselva magneto mármol marfil medianoche mosaico neblina neurona nocturno nogal obsidiana orfebre partitura péndulo penumbra pergamino pincel platino prisma quimera relámpago resonancia retablo ribera sándalo seda silueta sinapsis susurro tapiz telar telescopio terciopelo turbina umbral vaivén vértigo vidriera violeta yunque zafiro`},
+fr:{say:`L’orchestre se tait et, pendant une minute, la soliste reste seule.|Une bonne cadence semble inventée sur le moment. Elle ne l’est jamais.|Chaque trait a été lent, puis régulier, puis rapide.|Le dernier train part à minuit, alors personne ne reste pour le rappel.|Il a mal plié la carte et roulé vers le nord en suivant le soleil.|Laisse la fenêtre ouverte, la pièce pense trop fort.|Le moteur tourne bas, comme une grande bête qui fait semblant de dormir.|Personne ne sait qui a joué le premier, mais la tour avait disparu.|Écris la lettre ce soir et décide demain si tu l’envoies.|L’ascenseur s’est ouvert au mauvais étage, et la vue y était plus belle.|Si le café est froid, la réunion était trop longue.|Deux rues plus loin, quelqu’un apprenait les mêmes quatre accords.|Les bons outils disparaissent dans la main.|Le port sent la corde, le gazole et le petit matin.|Il a gardé le reçu, le ruban et la plus petite des deux boîtes.|Une scène vide est plus bruyante qu’on ne le croit.|Le pont bourdonne quand le vent vient de l’ouest.|Pose une question simple, puis attends plus longtemps que prévu.|L’horloge du couloir avance, alors ici tout le monde est en avance.|Il y avait trois clés sur l’anneau, et aucune n’ouvrait.|Il a neigé toute la nuit, et au matin la ville parlait tout bas.|Certaines portes ne sont lourdes que jusqu’à ce qu’on s’y appuie.|Travaille lentement, et la version rapide viendra seule.|Il a mesuré deux fois, coupé une fois, et accusé le bois.`,
+common:`de la le et les des en un du une que est pour qui dans a par plus pas au sur ne se ce il sont avec ou son aux cette ont ses mais comme on tout nous sa même fait été aussi leur bien peut ces deux sans vous encore très après autres avant temps fois monde jour vie homme femme main eau ville maison nuit chose petit grand bon nouveau premier dernier faire dire voir aller venir prendre donner trouver savoir vouloir rester toujours jamais ici alors depuis entre sous vers chez moins peu trop donc quand rien mot page place`,
+rare:`abricot acajou aiguille ambre amarante ancre archive ardoise argile atelier aube balcon boussole bronze brume cadran cannelle carillon cascade cèdre cobalt coffret corail crépuscule cristal cuivre dentelle dorure écharpe éclipse écorce émeraude encrier esquisse étincelle falaise faucon feuillage fragment galerie givre glacier granit hirondelle horizon indigo ivoire jasmin lanterne lavande lisière lueur marbre minuit mosaïque nacre neurone noisette nocturne obsidienne orage orfèvre parchemin partition pendule pinceau platine prisme quartz ressac résonance safran saphir sillage silhouette soie spirale synapse tapisserie télescope turbine velours vertige vitrail zénith`},
+'zh-Hant':{say:`樂團靜了下來，接下來的一分鐘，舞臺上只剩獨奏者一個人。|好的華彩樂段聽起來像是當場即興，其實從來不是。|每一串音都曾經很慢，後來平均，再後來才快。|末班車十二點開，所以沒有人留下來等第二次安可。|他把地圖摺錯了，乾脆看著太陽一路往北開。|把窗戶打開吧，這個房間想得太大聲了。|引擎低低地轉著，像一頭假裝睡著的巨獸。|沒有人記得是誰先動的，只知道那枚城堡不見了。|今晚先把信寫完，明天再決定要不要寄。|電梯停錯了樓層，那裡的風景反而更好。|如果咖啡已經涼了，就表示會議開太久。|兩條街外，有人正在練同樣的四個和弦。|好的工具會在手裡消失，不好的工具才需要你一直留意。|港口聞起來有繩索、柴油，還有很早的清晨。|他留下收據、緞帶，和兩個盒子裡比較小的那一個。|空蕩蕩的舞臺，比多數人以為的還要吵。|西風一來，那座橋就會低聲嗡鳴。|問一個簡單的問題，然後等得比你習慣的更久一點。|走廊的時鐘走得快，所以這間屋子裡的人總是早到。|鑰匙圈上有三把鑰匙，沒有一把打得開。|雪下了一整夜，到了早上，整座城市都放輕了聲音。|有些門只在你靠上去之前才顯得沉重。|慢慢練，快的那個版本自己會來。|他量了兩次，切了一次，最後還是怪木頭。|騎樓下的攤子剛收，雨就落了下來。|她從最後一頁開始讀，再回頭看故事公不公平。`,
+common:`我們 你們 他們 今天 明天 昨天 時間 地方 事情 問題 朋友 工作 生活 學校 老師 學生 家人 孩子 東西 開始 結束 知道 覺得 喜歡 希望 需要 可以 應該 因為 所以 但是 如果 雖然 已經 現在 以後 以前 早上 晚上 中午 天氣 吃飯 喝水 走路 坐車 回家 電話 手機 電腦 名字 國家 世界 城市 公司 大家 自己 一起 非常 特別 真的 可能 重要 簡單 快樂 看見 聽到 說話 寫字 讀書 買賣 價錢 衣服 房子 門口`,
+rare:`琥珀 羅盤 齒輪 螺旋 稜鏡 星雲 曙光 薄霧 冰川 峽谷 潮汐 燈塔 迴廊 穹頂 琉璃 絲絨 檀香 肉桂 茉莉 薰衣草 藍寶石 黑曜石 鉑金 黃銅 青銅 鍛造 雕刻 刺繡 織錦 羊皮紙 墨水 樂譜 節拍器 和弦 旋律 休止符 共鳴 頻率 電壓 渦輪 磁鐵 神經元 突觸 視網膜 望遠鏡 顯微鏡 地平線 子午線 日蝕 月暈 漣漪 迷宮 倒影 剪影 餘韻 微光 靜謐 璀璨 蜿蜒 斑斕 凜冽 縝密 從容 俐落`}};
+for(const k in TEXTS){const t=TEXTS[k];t.say=t.say.split('|');t.common=[...new Set(t.common.split(' '))];t.rare=[...new Set(t.rare.split(' '))]}
+const textsOf=c=>TEXTS[c]||TEXTS[Object.keys(TEXTS).find(k=>k.split('-')[0]===c.split('-')[0])];
 const chars=s=>[...s];let trial=null,length=30;
+const FIRST={kind:'sentences',words:'both',repeats:1,caps:0,marks:0,numbers:0,sayCaps:100,sayMarks:100,cursor:'block',move:'smooth',face:'sans',spaces:'none',sounds:'none',tone:'felt',volume:50};
+const options=()=>({...FIRST,...rec.settings.test});
+const chance=p=>Math.random()*100<p, pickOne=a=>a[Math.floor(Math.random()*a.length)];
+const shuffled=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* What was typed lately goes to the back of the queue. */
+let lately=[];
+function compose(code,o,size){
+  const T=textsOf(code)||TEXTS.en,spaced=T!==TEXTS['zh-Hant'],gap=spaced?' ':'',out=[];let n=0;
+  const add=(w,key)=>{out.push([w,key]);n+=w.length+1};
+  if(o.kind==='sentences'){
+    while(n<size)for(const line of shuffled(T.say).sort((a,b)=>lately.includes(a)-lately.includes(b))){
+      add([...line].filter(c=>!/[.,;:!?¿¡，。、；：？！]/.test(c)||chance(o.sayMarks)).map(c=>chance(o.sayCaps)?c:c.toLowerCase()).join(''),line);if(n>=size)break;
+    }
+  }else{
+    const pool=o.words==='both'?[...T.common,...T.rare]:T[o.words];
+    while(n<size)for(const word of shuffled(pool).sort((a,b)=>lately.includes(a)-lately.includes(b))){
+      for(let i=0;i<o.repeats;i++){
+        let w=o.kind==='words'&&chance(o.numbers)?String(Math.floor(10**(1+Math.random()*3))):word.toLowerCase();
+        if(chance(o.caps))w=w[0].toUpperCase()+w.slice(1);
+        if(chance(o.marks))w=spaced?pickOne(['?,','?,','?.','?.','?;','?:','??','?!','"?"','(?)']).replace('?',w):w+pickOne(['，','，','。','、','？','！']);
+        add(w,word);
+      }
+      if(n>=size)break;
+    }
+  }
+  return{text:out.map(x=>x[0]).join(gap)+gap,parts:out,spaced};
+}
+/* notes which sentences or words were reached, so the next text is different */
+function retire(){
+  if(!trial)return;let left=Math.max(1,chars(trial.value).length),T=textsOf(trial.code)||TEXTS.en;
+  for(const[w,key]of trial.parts){if(left<=0)break;left-=w.length+1;if(!lately.includes(key))lately.push(key)}
+  lately=lately.slice(-Math.floor(T.say.length*.6)*(trial.options.kind==='words'?3:1));
+}
 /* curly and straight quotes are the same key */
 const plain=s=>s.replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/\u00a0/g,' ');
 /* Languages with spaces are judged word by word, so one slip can't spoil the rest of the line. */
@@ -540,25 +683,72 @@ const judge=v=>(trial.spaced?byWord:byCharacter)(plain(v),trial.goal);
 
 function openTest(){startTest(length)}
 function startTest(seconds){
-  stopTest();length=seconds;const c=code(),src=TEXT[c]||TEXT[Object.keys(TEXT).find(k=>k.split('-')[0]===c.split('-')[0])]||TEXT.en;
-  trial={seconds,code:c,spaced:src.includes(' '),show:src.repeat(3),goal:plain(src.repeat(3)),engine:new Engine(limitOf(c)),segs:[],start:null,timer:null,composing:false,value:'',net:0,keys:[],log:[],hits:0,slips:[]};
-  view='test';draw();$('trial').hidden=false;$('score').hidden=true;
+  stopTest();length=seconds;const c=code(),o=options(),made=compose(c,o,seconds*30);
+  trial={seconds,code:c,options:o,spaced:made.spaced,parts:made.parts,show:made.text,goal:plain(made.text),engine:new Engine(limitOf(c)),segs:[],start:null,timer:null,composing:false,value:'',net:0,keys:[],log:[],hits:0,slips:[]};
+  view='test';face(1);draw();
   $('entry').value='';$('entry').disabled=false;$('clock').textContent=seconds;$('leave').textContent='Cancel';$('keep').hidden=$('again').hidden=true;
-  $('lengths').hidden=false;document.querySelectorAll('#lengths button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.test===seconds));slide($('lengths').firstElementChild);
-  $('passage').lang=c;paint(judge(''));$('entry').focus();
+  document.querySelectorAll('#lengths button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.test===seconds));slide($('lengths'));press();
+  $('stage').classList.toggle('ime',!made.spaced);$('entry').placeholder=made.spaced?'':'在這裡輸入';
+  wear($('window'),o);$('passage').lang=textsOf(c)?c:'en';paint(judge(''));hint();$('entry').focus();
 }
-function stopTest(){clearInterval(trial?.timer);trial=null}
-function paint(r){
-  const g=chars(trial.show),at=r.marks.length,from=Math.max(0,at-90);let h='',k=0;
-  r.marks.forEach((m,i)=>{const c=m[0]==='+'?m.slice(1):g[k++];if(i>=from)h+=m?`<span class="${m==='ok'?'ok':'no'}">${esc(c)}</span>`:(r.next??=1,`${i===r.marks.findIndex(x=>!x)?'<u>':''}${esc(c)}${i===r.marks.findIndex(x=>!x)?'</u>':''}`)});
-  const rest=g.slice(k,k+420);if(rest.length&&!r.marks.includes(''))h+=`<u>${esc(rest.shift())}</u>`;
-  $('passage').innerHTML=h+rest.map(esc).join('');
+/* one of three faces: the test, its options, its result */
+function face(n){$('trial').hidden=n!==1;$('tune').hidden=n!==2;$('score').hidden=n!==3;$('testActs').hidden=n===2;if(n!==1)$('test').classList.remove('running')}
+function hint(){if(trial)$('hint').textContent=(textsOf(trial.code)?'':`There is no ${nameOf(trial.code)} text yet, so this one is English. `)+(document.activeElement!==$('entry')?'Click the text to type.':trial.start===null?'The clock starts with your first key. Esc brings a new text.':'')}
+function stopTest(){retire();clearInterval(trial?.timer);trial=null;$('test').classList.remove('running')}
+
+/* the text, and a cursor that sits on the next character */
+function wear(box,o){for(const k of['cursor','face','spaces'])box.dataset[k]=o[k];box.classList.toggle('smooth',o.move==='smooth'&&!calm.matches)}
+const cell=(c,k,id)=>c===' '||k||id?`<span class="${c===' '?'sp ':''}${k}"${id?' data-here':''}>${esc(c)}</span>`:esc(c);
+function put(p,g,marks){
+  let ink=p.firstElementChild,caret=p.lastElementChild;if(!caret){p.innerHTML='<span></span><i class="caret"></i>';[ink,caret]=p.children}
+  let h='',k=0,met=false;
+  for(const m of marks){const own=m[0]==='+',c=own?m[1]:g[k++],here=!m&&!met;met||=here;h+=cell(c,!m?'':m==='ok'?'ok':'no',here)}
+  for(const c of g.slice(k,k+500)){h+=cell(c,'',!met);met=true}
+  ink.innerHTML=h;const at=ink.querySelector('[data-here]');if(!at)return;
+  const line=parseFloat(getComputedStyle(p).lineHeight),row=Math.round((at.offsetTop+at.offsetHeight/2)/line-.5),y=row*line+(line-at.offsetHeight)/2;
+  caret.style.cssText=`width:${Math.max(4,at.offsetWidth)}px;height:${at.offsetHeight}px;transform:translate(${at.offsetLeft}px,${y}px)`;
+  p.style.transform=`translateY(${-Math.max(0,row-1)*line}px)`;
+}
+function paint(r){put($('passage'),chars(trial.show),r.marks)}
+
+/* ---------- test options ---------- */
+function choose(change){rec.settings.test={...options(),...change};set('test',rec.settings.test);if($('tune').hidden){if(view==='test')startTest(length)}}
+function press(){const o=options();document.querySelectorAll('[data-seg]').forEach(t=>{t.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===o[t.dataset.seg]));slide(t)})}
+const sliders=()=>options().kind==='words'?{repeats:'repeats',caps:'caps',marks:'marks',numbers:'numbers',volume:'volume'}:{repeats:'repeats',caps:'sayCaps',marks:'sayMarks',numbers:'numbers',volume:'volume'};
+function drawTune(){
+  const o=options(),words=o.kind==='words',map=sliders(),T=textsOf(code())||TEXTS.en;
+  $('wordsOf').hidden=$('repeatRow').hidden=$('numbersRow').hidden=!words;$('capsRow').hidden=T===TEXTS['zh-Hant'];
+  $('toneRow').hidden=$('volumeRow').hidden=$('hearRow').hidden=o.sounds==='none';
+  for(const k in map){const e=$('o-'+k),v=o[map[k]];if(+e.value!==v)e.value=v;e.style.setProperty('--v',(v-e.min)/(e.max-e.min)*100+'%');
+    const t=k==='repeats'?(v===1?'no repeats':v+'×'):!words&&(k==='caps'||k==='marks')?(v===100?'as written':v?v+'%':'none'):v?v+'%':k==='volume'?'muted':'none';e.nextElementSibling.textContent=t;e.setAttribute('aria-valuetext',t)}
+  $('textNote').textContent=words?(o.repeats===1?'No word comes back until the list runs out.':''):'Sentences are drawn at random, and recent ones wait their turn.';
+  press();wear($('preview').firstElementChild,o);const made=compose(code(),o,90),g=chars(made.text);put($('example'),g,Array.from({length:Math.min(9,g.length)},()=>'ok'));
+}
+function openTune(){stopTest();view='test';face(2);draw();scrollTo(0,0)}
+$('tuneNav').onclick=$('toTune').onclick=openTune;$('fresh').onclick=$('begin').onclick=()=>openTest();
+$('reset').onclick=()=>choose(FIRST);
+$('tune').addEventListener('input',e=>{const k=e.target.id.slice(2);choose({[sliders()[k]]:+e.target.value})});
+$('tune').addEventListener('change',e=>{if(e.target.id==='o-volume')play(true)});
+$('hear').onclick=()=>{[0,130,260,390].forEach((d,i)=>setTimeout(()=>play(i!==3),d))};
+
+/* Three small sounds, made on the spot. Nothing is loaded. */
+let audio=null;
+function play(good){
+  const o=options();if(!o.volume)return;audio??=new AudioContext();audio.resume();
+  const t=audio.currentTime,out=audio.createGain();out.gain.value=(o.volume/100)**1.6*.5;out.connect(audio.destination);
+  const note=(type,from,to,len,level)=>{const n=audio.createOscillator(),g=audio.createGain();n.type=type;n.frequency.setValueAtTime(from,t);n.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(level,t);g.gain.exponentialRampToValueAtTime(.0008,t+len);n.connect(g).connect(out);n.start(t);n.stop(t+len)};
+  if(!good)return note('triangle',170,110,.12,.9);
+  const r=.97+Math.random()*.06;
+  if(o.tone==='wood'){note('sine',1050*r,760*r,.045,.8);note('triangle',2100*r,1500*r,.018,.25)}
+  else if(o.tone==='glass'){note('sine',2350*r,2340*r,.09,.3);note('sine',3890*r,3880*r,.05,.12)}
+  else{note('sine',240*r,120*r,.05,1);note('triangle',900*r,300*r,.012,.3)}
 }
 /* takes in what the last press or finished composition changed */
 function commit(){
   const v=$('entry').value,t=performance.now()/1000-(trial.start??performance.now()/1000),old=judge(trial.value),r=judge(v);
   const added=chars(v).length-chars(trial.value).length;
-  if(added>0){const hit=Math.min(added,Math.max(0,r.ok-old.ok));trial.hits+=hit;for(let i=hit;i<added;i++)trial.slips.push(t)}
+  if(added>0){const hit=Math.min(added,Math.max(0,r.ok-old.ok));trial.hits+=hit;for(let i=hit;i<added;i++)trial.slips.push(t);
+    const w=trial.options.sounds,good=hit===added;if(good?w==='keys'||w==='all':w==='errors'||w==='all')play(good)}
   trial.value=v;trial.log.push({t,good:r.good,all:trial.spaced?r.all:trial.net,share:r.ok/Math.max(1,r.ok+r.wrong+r.extra)});paint(r);
 }
 $('entry').addEventListener('compositionstart',()=>{if(trial)trial.composing=true});
@@ -566,17 +756,21 @@ $('entry').addEventListener('compositionend',()=>{if(trial){trial.composing=fals
 $('entry').addEventListener('paste',e=>e.preventDefault());
 $('entry').addEventListener('input',()=>{if(trial&&!trial.composing&&$('entry').value!==trial.value)commit()});
 $('entry').addEventListener('keydown',e=>{
-  if(!trial)return;if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();return}
+  if(!trial)return;if(e.key==='Escape'&&!e.isComposing){e.preventDefault();openTest();return}if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();return}
   const k=kindOf(e);if(!k)return;const t=e.timeStamp/1000;
-  if(trial.start===null){if(k!=='text')return;trial.start=t;trial.timer=setInterval(tick,100);$('lengths').hidden=true}
+  if(trial.start===null){if(k!=='text')return;trial.start=t;trial.timer=setInterval(tick,100);$('test').classList.add('running');hint()}
   if(k==='text')trial.keys.push(t-trial.start);
   trial.net=Math.max(0,trial.net+(k==='text'?1:k==='deletion'?-1:0));
   const o=trial.engine.press(k,t);if(o.ended)trial.segs.push(o.ended);
 });
+$('entry').addEventListener('focus',hint);$('entry').addEventListener('blur',hint);
+/* a letter typed anywhere in the test goes to the text */
+addEventListener('keydown',e=>{if(view==='test'&&trial&&!$('trial').hidden&&document.activeElement!==$('entry')&&kindOf(e)==='text'&&e.key!=='Enter'&&e.key!==' ')$('entry').focus()});
+new ResizeObserver(()=>{if(trial&&!$('trial').hidden)paint(judge(trial.value));else if(view==='test'&&!$('tune').hidden)drawTune()}).observe($('test'));
 function tick(){const left=trial.seconds-(performance.now()/1000-trial.start);$('clock').textContent=Math.max(0,Math.ceil(left));if(left<=0)finishTest()}
 
 const wpmOf=(n,s)=>n/5/(s/60);
-/* the same definitions as Monkeytype, so the two can be compared */
+/* wpm is what was typed correctly, raw is everything, accuracy is the share of presses that were right */
 function results(){
   const T=trial.seconds,at=s=>trial.log.filter(x=>x.t<=s).at(-1)||{good:0,all:0,share:0};
   const speeds=s=>{const x=at(s);return{raw:wpmOf(x.all,s),wpm:trial.spaced?wpmOf(x.good,s):wpmOf(x.all,s)*x.share}};
@@ -586,12 +780,12 @@ function results(){
   return{line,...speeds(T),acc:trial.hits+slips?trial.hits/(trial.hits+slips):null,steady:Math.max(0,1-Math.tanh(v+v**3/3+v**5/5)),flow:speed(seg),count:judge(trial.value)};
 }
 let shownTest=null;
-const figure=([a,b])=>`<div class="fig"><b>${String(a).replace(/ (\w+)$/,' <small>$1</small>')}</b><span>${b}</span></div>`;
+const figure=([a,b])=>`<div class="fig"><b>${String(a).replace(/ (\w+)$/,'<small>$1</small>')}</b><span>${b}</span></div>`;
 function finishTest(){
   clearInterval(trial.timer);const s=trial.engine.close();if(s)trial.segs.push(s);
   if(trial.composing)commit();
   const r=results(),c=r.count,ok=r.flow!==null&&r.acc>=.7,pc=v=>Math.round(v*100)+'%';shownTest=r;
-  $('entry').disabled=true;$('trial').hidden=true;$('score').hidden=false;$('lengths').hidden=true;$('again').hidden=false;$('leave').textContent='Done';
+  $('entry').disabled=true;face(3);$('again').hidden=false;$('leave').textContent='Done';
   $('tWpm').textContent=Math.round(r.wpm);$('tAcc').textContent=r.acc===null?'–':pc(r.acc);
   $('tFigs').innerHTML=[[Math.round(r.raw),'raw wpm, typos included'],[`${c.ok}/${c.wrong}/${c.extra}/${c.missed}`,'characters right, wrong, extra, missed'],[pc(r.steady),'consistency'],[r.flow===null?'–':Math.round(r.flow),'raw wpm without pauses'],[trial.seconds+' s',esc(nameOf(trial.code))]].map(figure).join('');
   $('result').textContent=r.flow===null?'Too little typing to measure.':ok?'Cadenza’s daily number is raw wpm without pauses, so that is the one it uses as your starting point.':'Accuracy has to reach 70% to use this as a starting point.';
@@ -606,7 +800,7 @@ function drawTest(){
   for(let v=0;v<=hi;v+=step)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="0" y="${y(v)+4}">${v}</text>`;
   const gap=P.length>30?10:P.length>15?5:3;for(let i=gap;i<=P.length;i+=gap)s+=`<text x="${x(i)}" y="${H-4}" text-anchor="middle">${i} s</text>`;
   s+=`<polyline fill="none" stroke="var(--soft)" stroke-opacity=".55" stroke-width="1.5" stroke-linejoin="round" points="${path('now')}"/><polyline fill="none" stroke="var(--num)" stroke-width="1.5" stroke-dasharray="2 5" stroke-linecap="round" points="${path('raw')}"/><polyline fill="none" stroke="var(--line)" stroke-width="2.25" stroke-linejoin="round" points="${path('wpm')}"/>`;
-  P.forEach(p=>{for(let i=0;i<Math.min(4,p.slips);i++){const a=x(p.s),b=y(0)-9-i*9;s+=`<path d="M${a-2.5} ${b-2.5}l5 5m0 -5l-5 5" stroke="var(--bad)" stroke-width="1.5"/>`}});
+  P.forEach(p=>{for(let i=0;i<Math.min(4,p.slips);i++){const a=x(p.s),b=y(0)-9-i*9;s+=`<circle cx="${a}" cy="${b}" r="2.4" fill="var(--bad)"/>`}});
   let a=y(end.raw),b=y(end.wpm);if(b-a<17){const m=(a+b)/2;a=m-8.5;b=m+8.5}
   s+=`<text x="${W-R+9}" y="${a+4}" style="fill:var(--num)">raw</text><text x="${W-R+9}" y="${b+4}" style="fill:var(--line)">wpm</text><g id="tCross"></g>`;
   tc.innerHTML=s;tp={P,x,y,T,bottom:y(0),at:null};

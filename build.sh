@@ -21,7 +21,11 @@ fi
 cp Resources/Info.plist "$app/Contents/"
 cp Resources/index.html "$app/Contents/Resources/"
 cp -R Resources/Fonts "$app/Contents/Resources/"
-swift Tools/icon.swift build/Cadenza.iconset
+mkdir -p build/Cadenza.iconset
+for size in 16 32 128 256 512; do
+  sips -z $size $size Resources/icon.png --out build/Cadenza.iconset/icon_${size}x$size.png >/dev/null
+  sips -z $((size * 2)) $((size * 2)) Resources/icon.png --out "build/Cadenza.iconset/icon_${size}x$size@2x.png" >/dev/null
+done
 iconutil -c icns -o "$app/Contents/Resources/Cadenza.icns" build/Cadenza.iconset
 codesign --force --options runtime --sign - "$app"
 echo "Built $app"

@@ -1,3 +1,5 @@
+<img src="Resources/icon.png" width="128" alt="">
+
 # Cadenza
 
 A typing speed meter for the Mac menu bar. It runs in the background, counts while you type in any app, and leaves out the time you spend thinking.
@@ -37,11 +39,22 @@ You can fix the limit yourself in Settings, or count only segments longer than 1
 
 ### Typing test
 
-15, 30 or 60 seconds, from the toolbar, the menu bar menu or ⌘T. It reports wpm, accuracy, raw wpm, characters, consistency and a second-by-second graph. The definitions follow [Monkeytype's](https://monkeytype.com/about): wpm counts only correctly typed words, raw wpm counts all of them, and accuracy is the share of presses that were right, including ones you fixed. Chinese has no spaces between words, so there wpm is raw speed times the share of characters that were right.
+15, 30 or 60 seconds, from the toolbar, the menu bar menu or ⌘T. The text is drawn at random each time, and recent sentences wait their turn. Texts exist in English, German, Spanish, French and Traditional Chinese.
+
+It reports wpm, accuracy, raw wpm, characters, consistency and a second-by-second graph. Wpm counts only correctly typed words, raw wpm counts all of them, and accuracy is the share of presses that were right, including ones you fixed. Chinese has no spaces between words, so there wpm is raw speed times the share of characters that were right.
+
+Options, with a live preview:
+
+| | |
+|---|---|
+| Text | sentences or words; common words, less common ones, or both; repeats; share of capitals, punctuation and numbers |
+| Cursor | block, box, line or underline; smooth or jumping |
+| Letters | Helvetica, Noto Serif or SF Mono; spaces shown as nothing, a bullet or a bar |
+| Sound | off, errors, keys or both; felt, woodblock or glass; volume |
 
 ### Starting point
 
-Enter a speed you know, or take a 30 or 60 second test. The test uses the same pause rule as daily typing, so the two compare. Speeds from other sites usually include pauses, which makes them read lower.
+Enter a speed you know, or take a 30 or 60 second test. The test uses the same pause rule as daily typing, so the two compare. A speed measured with pauses included reads lower.
 
 ### Languages
 
@@ -49,9 +62,9 @@ The language comes from the current input source, or you can choose one. Each ke
 
 ### Themes
 
-Facade (light), Office (dark) and Signature (midnight) switch from the top of the window. Settings adds Match the system, and Custom colors for the background, text, main number and graph.
+Facade (light), Office (dark) and Signature (midnight) switch from the top of the window. The mark beside the title shows what Cadenza is doing: a downbeat while it counts, a caesura when paused, a swing during a test. Settings adds Match the system, and Custom colors for the background, text, main number and graph.
 
-The numerals are set in Noto Serif Condensed, included under the [SIL Open Font License](Resources/Fonts/OFL.txt).
+The numerals are set in Noto Serif Condensed Italic, included under the [SIL Open Font License](Resources/Fonts/OFL.txt).
 
 On macOS 26 and later the toolbar is Liquid Glass. Earlier versions get their own standard toolbar.
 
