@@ -19,6 +19,8 @@ final class Panel: NSObject, NSWindowDelegate, WKNavigationDelegate, NSToolbarDe
     override init() {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .nonPersistent()
+        // Key sounds in the typing test follow key presses, which WebKit doesn't always count as a click.
+        configuration.mediaTypesRequiringUserActionForPlayback = []
         page = WKWebView(frame: .zero, configuration: configuration)
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 780, height: 760),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
@@ -68,11 +70,10 @@ final class Panel: NSObject, NSWindowDelegate, WKNavigationDelegate, NSToolbarDe
 
     /// Colors the window behind the page, and sets the toolbar light or dark to suit.
     func match(_ settings: Settings) {
-        guard let value = UInt32(settings.ground.dropFirst(), radix: 16) else { return }
-        let parts = [value >> 16 & 255, value >> 8 & 255, value & 255].map { CGFloat($0) / 255 }
-        window.backgroundColor = NSColor(srgbRed: parts[0], green: parts[1], blue: parts[2], alpha: 1)
+        guard let ground = NSColor(hex: settings.ground) else { return }
+        window.backgroundColor = ground
         // "auto" follows the system, so the window must not override it.
-        let light = 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2] > 0.55
+        let light = 0.2126 * ground.redComponent + 0.7152 * ground.greenComponent + 0.0722 * ground.blueComponent > 0.55
         window.appearance = settings.theme == "auto" ? nil : NSAppearance(named: light ? .aqua : .darkAqua)
     }
 
@@ -109,6 +110,45 @@ final class Panel: NSObject, NSWindowDelegate, WKNavigationDelegate, NSToolbarDe
         return item
     }()
 
+    /// Beside the title: a downbeat while counting, a caesura when paused, a swing during a test.
+    private let markView = NSImageView(frame: NSRect(x: 0, y: 0, width: 22, height: 22))
+    private lazy var markItem: NSToolbarItem = {
+        let item = NSToolbarItem(itemIdentifier: .mark)
+        item.label = "Status"
+        item.view = markView
+        item.isBordered = false
+        item.isNavigational = true
+        markView.wantsLayer = true
+        markView.widthAnchor.constraint(equalToConstant: 22).isActive = true
+        markView.heightAnchor.constraint(equalToConstant: 22).isActive = true
+        return item
+    }()
+    private var marked = ""
+
+    private func mark(_ name: String, lead: String, rest: String) {
+        guard marked != name + lead + rest, let mark = Mark(rawValue: name) else { return }
+        marked = name + lead + rest
+        let fade = CATransition()
+        fade.duration = 0.3
+        markView.layer?.add(fade, forKey: nil)
+        markView.image = mark.image(size: 20, lead: NSColor(hex: lead), rest: NSColor(hex: rest))
+        let meaning = ["downbeat": "Counting", "caesura": "Paused", "swing": "Typing test"][name]
+        markView.toolTip = meaning
+        markView.setAccessibilityLabel(meaning)
+    }
+
+    /// The page is not on a Mac's own drawing system, so it gets Apple's symbols from here, as masks it can tint.
+    private static let symbols: [String: String] = [
+        "chevron": "chevron.up.chevron.down", "options": "slider.horizontal.3",
+        "new": "arrow.clockwise", "sound": "speaker.wave.2.fill",
+    ].compactMapValues { name in
+        guard let symbol = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
+            .withSymbolConfiguration(.init(pointSize: 44, weight: .medium)),
+              let data = symbol.tiffRepresentation, let bitmap = NSBitmapImageRep(data: data),
+              let png = bitmap.representation(using: .png, properties: [:]) else { return nil }
+        return "data:image/png;base64," + png.base64EncodedString()
+    }
+
     private lazy var runItem = button(.run, "pause", "Pause counting", #selector(toggle))
     private lazy var testItem = button(.test, "timer", "Typing test", #selector(startTest))
     private lazy var settingsItem = button(.settings, "gearshape", "Settings", #selector(toggleSettings))
@@ -130,7 +170,7 @@ final class Panel: NSObject, NSWindowDelegate, WKNavigationDelegate, NSToolbarDe
     }
 
     func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
-        [.flexibleSpace, .range, .flexibleSpace, .look, .test, .run, .settings]
+        [.mark, .flexibleSpace, .range, .flexibleSpace, .look, .test, .run, .settings]
     }
 
     func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
@@ -140,6 +180,7 @@ final class Panel: NSObject, NSWindowDelegate, WKNavigationDelegate, NSToolbarDe
     func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier id: NSToolbarItem.Identifier,
                  willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {
         switch id {
+        case .mark: return markItem
         case .range: return rangeItem
         case .look: return lookItem
         case .run: return runItem
@@ -165,6 +206,7 @@ final class Panel: NSObject, NSWindowDelegate, WKNavigationDelegate, NSToolbarDe
 
     func pageIsReady() {
         isReady = true
+        call("cadenza.symbols(value)", with: Self.symbols)
         if wantsTest { wantsTest = false; startTest() }
     }
 
@@ -179,6 +221,9 @@ final class Panel: NSObject, NSWindowDelegate, WKNavigationDelegate, NSToolbarDe
         guard message["do"] as? String == "view" else { onMessage?(message); return }
         rangeItem.selectedIndex = Self.ranges.firstIndex(of: message["range"] as? String ?? "") ?? -1
         lookSwitch.select(Self.looks.firstIndex(of: message["look"] as? String ?? ""))
+        if let name = message["mark"] as? String, let lead = message["lead"] as? String, let rest = message["rest"] as? String {
+            mark(name, lead: lead, rest: rest)
+        }
         let isHome = message["view"] as? String == "home"
         dress(settingsItem, isHome ? "gearshape" : "checkmark", isHome ? "Settings" : "Done")
     }
@@ -200,6 +245,7 @@ final class Panel: NSObject, NSWindowDelegate, WKNavigationDelegate, NSToolbarDe
 }
 
 private extension NSToolbarItem.Identifier {
+    static let mark = Self("mark")
     static let range = Self("range")
     static let look = Self("look")
     static let run = Self("run")

@@ -136,4 +136,14 @@ final class CoreTests: XCTestCase {
         let back = try JSONDecoder().decode(Record.self, from: JSONEncoder().encode(r))
         XCTAssertEqual(back, r)
     }
+
+    func testOptionsSurviveOlderRecordsAndPartialOnes() throws {
+        let older = try JSONDecoder().decode(Settings.self, from: Data(#"{"theme":"office"}"#.utf8))
+        XCTAssertEqual(older.test, TestOptions())
+        let partial = try JSONDecoder().decode(Settings.self, from: Data(#"{"test":{"kind":"words","caps":40}}"#.utf8))
+        XCTAssertEqual(partial.test.kind, "words")
+        XCTAssertEqual(partial.test.caps, 40)
+        XCTAssertEqual(partial.test.cursor, "block")
+        XCTAssertEqual(try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(partial)), partial)
+    }
 }

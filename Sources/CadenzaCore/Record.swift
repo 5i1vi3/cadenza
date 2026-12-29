@@ -85,6 +85,30 @@ public struct Language: Codable, Equatable {
     public init() {}
 }
 
+/// How the typing test looks, sounds and picks its text. The page gives each value its meaning.
+public struct TestOptions: Codable, Equatable {
+    public var kind = "sentences", words = "both"
+    /// For lists of words: times each is repeated, and the percentage given a capital, a mark, or swapped for a number.
+    public var repeats = 1, caps = 0, marks = 0, numbers = 0
+    /// For sentences: the percentage of their own capitals and punctuation that stays.
+    public var sayCaps = 100, sayMarks = 100
+    public var cursor = "block", move = "smooth", face = "sans", spaces = "none"
+    public var sounds = "none", tone = "felt", volume = 50
+    public init() {}
+
+    public init(from decoder: Decoder) throws {
+        let box = try decoder.container(keyedBy: CodingKeys.self)
+        func read<T: Decodable>(_ key: CodingKeys, _ value: inout T) throws {
+            value = try box.decodeIfPresent(T.self, forKey: key) ?? value
+        }
+        try read(.kind, &kind); try read(.words, &words); try read(.repeats, &repeats)
+        try read(.caps, &caps); try read(.marks, &marks); try read(.numbers, &numbers)
+        try read(.sayCaps, &sayCaps); try read(.sayMarks, &sayMarks)
+        try read(.cursor, &cursor); try read(.move, &move); try read(.face, &face); try read(.spaces, &spaces)
+        try read(.sounds, &sounds); try read(.tone, &tone); try read(.volume, &volume)
+    }
+}
+
 public struct Settings: Codable, Equatable {
     public var learns = true
     /// Used when `learns` is off.
@@ -105,6 +129,7 @@ public struct Settings: Codable, Equatable {
     public var colors: [String: String] = [:]
     /// The background in use, so the window opens in the right color.
     public var ground = "#070725"
+    public var test = TestOptions()
     public init() {}
 
     /// Settings added in a later version fall back to their defaults.
@@ -116,7 +141,7 @@ public struct Settings: Codable, Equatable {
         try read(.learns, &learns); try read(.limit, &limit); try read(.minimum, &minimum)
         try read(.language, &language); try read(.menuBar, &menuBar); try read(.dock, &dock)
         try read(.menuShows, &menuShows); try read(.menuFont, &menuFont); try read(.theme, &theme); try read(.colors, &colors)
-        try read(.ground, &ground)
+        try read(.ground, &ground); try read(.test, &test)
     }
 }
 

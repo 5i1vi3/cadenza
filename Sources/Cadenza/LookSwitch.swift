@@ -1,7 +1,7 @@
 import AppKit
 
 /// The theme switch in the toolbar: a clear glass lens that slides from sun to dusk to moon,
-/// passing through an eclipse on the way.
+/// passing through an eclipse on the way. The eclipse is gold only for the sun; dusk is lavender, midnight mint.
 @MainActor
 final class LookSwitch: NSView {
     var onPick: ((Int) -> Void)?
@@ -69,6 +69,7 @@ final class LookSwitch: NSView {
         let from = selected
         selected = index
         color()
+        if let index { ring(for: index) }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         defer { CATransaction.commit() }
@@ -102,6 +103,17 @@ final class LookSwitch: NSView {
         buttons[index].layer?.add(rise, forKey: "rise")
     }
 
+    private static let rings = ["#c98a3c", "#bda6f7", "#bee9e9"]
+
+    private func ring(for index: Int) {
+        guard Self.rings.indices.contains(index), let color = NSColor(hex: Self.rings[index])?.cgColor else { return }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        eclipse.strokeColor = color
+        eclipse.shadowColor = color
+        CATransaction.commit()
+    }
+
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
         color()
@@ -109,13 +121,10 @@ final class LookSwitch: NSView {
 
     private func color() {
         let dark = effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-        let sun = dark ? NSColor(srgbRed: 1, green: 0.85, blue: 0.63, alpha: 1) : NSColor(srgbRed: 0.72, green: 0.45, blue: 0.16, alpha: 1)
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         track.color(dark: dark, strength: 0.5)
         lens.color(dark: dark, strength: 1)
-        eclipse.strokeColor = sun.cgColor
-        eclipse.shadowColor = sun.cgColor
         CATransaction.commit()
         for (index, button) in buttons.enumerated() {
             button.contentTintColor = index == selected ? .labelColor : .secondaryLabelColor
