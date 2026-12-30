@@ -19,6 +19,7 @@ else
 fi
 
 cp Resources/Info.plist "$app/Contents/"
+cp LICENSE "$app/Contents/Resources/"
 cp Resources/index.html "$app/Contents/Resources/"
 cp -R Resources/Fonts "$app/Contents/Resources/"
 mkdir -p build/Cadenza.iconset
