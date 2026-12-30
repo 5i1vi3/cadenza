@@ -43,13 +43,13 @@ You can fix the limit yourself in Settings, or count only segments longer than 1
 
 It reports wpm, accuracy, raw wpm, characters, consistency and a second-by-second graph. Wpm counts only correctly typed words, raw wpm counts all of them, and accuracy is the share of presses that were right, including ones you fixed. Chinese has no spaces between words, so there wpm is raw speed times the share of characters that were right.
 
-Options, with a live preview:
+Options, with a line at the top you can type in to try them:
 
 | | |
 |---|---|
 | Text | sentences or words; common words, less common ones, or both; repeats; share of capitals, punctuation and numbers |
 | Cursor | block, box, line or underline; smooth or jumping |
-| Letters | Helvetica, Noto Serif or SF Mono; spaces shown as nothing, a bullet or a bar |
+| Letters | sans-serif, serif, mono or pixel; spaces shown as nothing, a bullet or a bar |
 | Sound | off, errors, keys or both; felt, woodblock or glass; volume |
 
 ### Starting point
@@ -62,11 +62,11 @@ The language comes from the current input source, or you can choose one. Each ke
 
 ### Themes
 
-Facade (light), Office (dark) and Signature (midnight) switch from the top of the window. The mark beside the title shows what Cadenza is doing: a downbeat while it counts, a caesura when paused, a swing during a test. Settings adds Match the system, and Custom colors for the background, text, main number and graph.
+Facade (light), Office (dark) and Signature (midnight) switch from the top of the window. The mark beside the title shows what Cadenza is doing: a downbeat while it counts, a caesura when paused, a swing during a test. Settings adds Match the system, and Custom colors for the background, text, main number and graph. Each theme has one light of its own, in the ring of the theme switch and on the glass: gold for Facade, violet for Office, mint for Signature, where the rims stay clear.
 
-The numerals are set in Noto Serif Condensed Italic, included under the [SIL Open Font License](Resources/Fonts/OFL.txt).
+The numerals are set in Noto Serif Condensed Italic. The typing test can also use Sofia Sans Semi Condensed, Spline Sans Mono and Departure Mono. All four are included under the [SIL Open Font License](Resources/Fonts/OFL.txt).
 
-On macOS 26 and later the toolbar is Liquid Glass. Earlier versions get their own standard toolbar.
+On macOS 26 and later the toolbar is Liquid Glass. Earlier versions get their own standard toolbar. The controls inside the window are drawn as clear glass by the page itself, on every version, and turn solid under Reduce Transparency.
 
 ## What it can see
 
