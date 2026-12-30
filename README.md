@@ -88,4 +88,12 @@ There is no repeating timer. A key press schedules at most one short tick, and w
 | `Sources/Cadenza` | the Mac app: key tap, menu bar, window |
 | `Resources/index.html` | the interface; opened in a browser it runs on its own |
 
-`swift test` runs the tests. MIT license.
+`swift test` runs the tests.
+
+## License
+
+Copyright (C) 2026 5i1vi3
+
+Cadenza is free software under the [GNU General Public License, version 3](LICENSE) only. You may use, study, change and share it. If you distribute a changed version, its source must be available under the same license. It comes with no warranty.
+
+The fonts keep their own [SIL Open Font License](Resources/Fonts/OFL.txt). Versions published before this change remain available under the MIT license.
