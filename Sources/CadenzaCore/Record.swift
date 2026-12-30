@@ -128,7 +128,7 @@ public struct Settings: Codable, Equatable {
     /// The custom theme: "bg", "ink", "num" and "line" as "#rrggbb".
     public var colors: [String: String] = [:]
     /// The background in use, so the window opens in the right color.
-    public var ground = "#070725"
+    public var ground = "#05030d"
     public var test = TestOptions()
     public init() {}
 

@@ -104,6 +104,8 @@ final class LookSwitch: NSView {
     }
 
     private static let rings = ["#c98a3c", "#bda6f7", "#bee9e9"]
+    /// The rims take the same colors as in the window. Midnight keeps the clear one.
+    private static let rims: [Int: String] = [0: rings[0], 1: rings[1]]
 
     private func ring(for index: Int) {
         guard Self.rings.indices.contains(index), let color = NSColor(hex: Self.rings[index])?.cgColor else { return }
@@ -123,8 +125,9 @@ final class LookSwitch: NSView {
         let dark = effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        track.color(dark: dark, strength: 0.5)
-        lens.color(dark: dark, strength: 1)
+        let tint = selected.flatMap { Self.rims[$0] }.flatMap { NSColor(hex: $0) }
+        track.color(dark: dark, strength: 0.5, tint: tint)
+        lens.color(dark: dark, strength: 1, tint: tint)
         CATransaction.commit()
         for (index, button) in buttons.enumerated() {
             button.contentTintColor = index == selected ? .labelColor : .secondaryLabelColor
@@ -154,9 +157,9 @@ private final class Glass: CALayer {
         addSublayer(rim)
     }
 
-    func color(dark: Bool, strength: CGFloat) {
-        let light: (CGFloat) -> CGColor = { NSColor(white: dark ? 1 : 0.25, alpha: $0 * strength).cgColor }
-        rim.colors = dark ? [light(0.95), light(0.25), light(0.2), light(0.8)] : [light(0.3), light(0.14), light(0.14), light(0.4)]
+    func color(dark: Bool, strength: CGFloat, tint: NSColor?) {
+        let light: (CGFloat) -> CGColor = { (tint ?? NSColor(white: dark ? 1 : 0.25, alpha: 1)).withAlphaComponent($0 * strength).cgColor }
+        rim.colors = dark || tint != nil ? [light(0.95), light(0.25), light(0.2), light(0.8)] : [light(0.3), light(0.14), light(0.14), light(0.4)]
         backgroundColor = NSColor(white: 1, alpha: (dark ? 0.1 : 0.5) * strength * strength).cgColor
         shadowColor = .black
         shadowOpacity = strength == 1 ? (dark ? 0.35 : 0.14) : 0

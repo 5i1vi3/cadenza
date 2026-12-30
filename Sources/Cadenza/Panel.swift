@@ -52,6 +52,9 @@ final class Panel: NSObject, NSWindowDelegate, WKNavigationDelegate, NSToolbarDe
         }
         window.center()
         window.setFrameAutosaveName("Cadenza")
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self, selector: #selector(matchTransparency),
+            name: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil)
         if let home { page.loadFileURL(home, allowingReadAccessTo: home.deletingLastPathComponent()) }
     }
 
@@ -75,6 +78,12 @@ final class Panel: NSObject, NSWindowDelegate, WKNavigationDelegate, NSToolbarDe
         // "auto" follows the system, so the window must not override it.
         let light = 0.2126 * ground.redComponent + 0.7152 * ground.greenComponent + 0.0722 * ground.blueComponent > 0.55
         window.appearance = settings.theme == "auto" ? nil : NSAppearance(named: light ? .aqua : .darkAqua)
+    }
+
+    /// WebKit reports Reduce Motion and Increase Contrast to pages, but not Reduce Transparency.
+    @objc private func matchTransparency() {
+        guard isReady else { return }
+        call("cadenza.solid(value)", with: NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency)
     }
 
     private func call(_ script: String, with value: Any) {
@@ -206,6 +215,7 @@ final class Panel: NSObject, NSWindowDelegate, WKNavigationDelegate, NSToolbarDe
 
     func pageIsReady() {
         isReady = true
+        matchTransparency()
         call("cadenza.symbols(value)", with: Self.symbols)
         if wantsTest { wantsTest = false; startTest() }
     }
